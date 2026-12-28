@@ -44,7 +44,7 @@ button.pl{text-align:left;cursor:pointer}button.pl:active{transform:scale(.98)}
 .hglow.on{animation:hglow 1.8s ease-in-out infinite;will-change:opacity}
 @keyframes hglow{0%,100%{opacity:.35}50%{opacity:.75}}
 #board{--u:calc(min(calc(100cqw - 16px),calc(100cqh - var(--mh)*2))/15);--s:calc(var(--u)*2.2);cursor:default}
-#board.ready,#stage.ready{cursor:pointer}
+#board.ready{cursor:default}
 #roll{position:absolute;left:0;top:0;width:var(--s);height:var(--s);padding:0;background:none;border-radius:50%;z-index:500;pointer-events:none;will-change:transform;touch-action:none}
 #roll>*{position:absolute;inset:0}
 #shade{will-change:transform;border-radius:30%;background:radial-gradient(closest-side,#0b1722b0 45%,#0b172200);inset:-14%!important;transform:translate(9%,14%)}
@@ -389,6 +389,9 @@ addEventListener('keydown',e=>{if(e.code==='Space'&&!e.repeat&&!e.target.closest
 const boardXY=e=>{const b=$('board').getBoundingClientRect();return[(e.clientX-b.left)/b.width*15,(e.clientY-b.top)/b.height*15,b.width/15]};
 $('stage').addEventListener('pointerdown',e=>{if(e.button||!e.isPrimary)return;
  if(phase==='roll'&&!bot(G.turn)){const[x,y,u]=boardXY(e);
+  // Le dé ne réagit que si le doigt se pose sur le dé lui-même (sa boîte de 2,2 cases,
+  // légèrement resserrée) : toucher ailleurs sur le plateau ne fait rien.
+  if(x<diePos[0]+.1||x>diePos[0]+2.1||y<diePos[1]+.1||y>diePos[1]+2.1)return;
   drag={id:e.pointerId,x0:x,y0:y,dx:diePos[0]-x,dy:diePos[1]-y,pts:[{x,y,t:performance.now()}],moved:false};
   try{$('stage').setPointerCapture(e.pointerId)}catch{}return}
  if(phase!=='pick'||bot(G.turn))return;const[bx,by]=boardXY(e),x=bx-.5,y=by-.5;
