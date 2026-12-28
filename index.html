@@ -40,6 +40,14 @@ button.pl{text-align:left;cursor:pointer}button.pl:active{transform:scale(.98)}
 .pawn.out svg{left:2%;top:2%;width:96%;height:96%} /* sur la piste : plus petit, entièrement dans la case, contour noir */
 .pawn.out .body{stroke:#000}
 .pawn.can .ring{visibility:visible}
+#chooser{position:absolute;z-index:600;width:min(250px,74%);background:var(--cream);color:var(--dark);border-radius:16px;padding:10px;box-shadow:0 12px 32px #0009;border:3px solid var(--c,#1d2b3a)}
+#chooser[hidden]{display:none}
+#chooser p{margin:0 0 4px;font-weight:700;font-size:15px}
+#chooser button{display:block;width:100%;text-align:left;background:#fff;border:2px solid #e3d5b8;border-radius:12px;padding:10px 12px;margin-top:6px;font-size:15px;line-height:1.25;color:var(--dark)}
+#chooser button:active{transform:scale(.98)}
+#chooser button b{display:block}
+#chooser button span{font-size:13px;color:#5b6b78}
+#chooser .cancel{background:#e9dcc0;text-align:center;font-weight:600}
 .hglow{position:absolute;width:36.8%;height:36.8%;border-radius:8.2%;border:2.25px solid var(--dc);border-color:color-mix(in srgb,var(--dc) 34%,#000);background:radial-gradient(closest-side,#0000001f,transparent 72%);box-shadow:0 0 10px 1px color-mix(in srgb,var(--dc) 42%,#000),inset 0 0 14px #00000033;opacity:0;z-index:2;pointer-events:none;transition:opacity .3s ease}
 .hglow.on{animation:hglow 1.8s ease-in-out infinite;will-change:opacity}
 @keyframes hglow{0%,100%{opacity:.35}50%{opacity:.75}}
@@ -82,7 +90,7 @@ dialog ol{padding-left:24px;font-size:18px}
 <div id="app">
 <header><h1><svg class="logo" aria-hidden="true" focusable="false" viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg"><rect x="3" y="3" width="58" height="58" rx="15" fill="#fff6e2"/><circle cx="20" cy="20" r="7" fill="#e63946"/><circle cx="44" cy="20" r="7" fill="#27ae60"/><circle cx="20" cy="44" r="7" fill="#f4b942"/><circle cx="44" cy="44" r="7" fill="#2f80ed"/><path d="M24 34q8 7 16 0" fill="none" stroke="#1d2b3a" stroke-width="4" stroke-linecap="round"/></svg>Cycla</h1><button class="btn" id="snd" aria-pressed="true">Son activé</button><button class="btn main" id="new">Joueurs</button></header>
 <div id="players"></div>
-<div id="stage"><div id="table" aria-hidden="true"></div><div id="board" aria-label="Plateau de Cycla"><button id="roll" aria-label="Lancer le dé"><span id="shade"></span><span id="lift"><span id="die"></span></span></button></div></div>
+<div id="stage"><div id="table" aria-hidden="true"></div><div id="board" aria-label="Plateau de Cycla"><button id="roll" aria-label="Lancer le dé"><span id="shade"></span><span id="lift"><span id="die"></span></span></button><div id="chooser" hidden role="dialog" aria-label="Choisir le pion à déplacer"></div></div></div>
 <div id="tray"><p id="msg" aria-live="polite"></p><p id="ms">Balayez le dé du doigt pour le lancer</p></div>
 </div>
 <dialog id="setup"><h2>Cycla — Qui joue ?</h2><div class="quick"><button data-q="1111">4 joueurs</button><button data-q="1010">2 joueurs</button><button data-q="1444">Seul contre 3</button></div><div id="rows"></div>
@@ -160,7 +168,7 @@ TRACK.forEach(([x,y],i)=>{const st=i%13===0;s+=tile(x,y,st?COL[OWNER[i/13]]:'#ee
 for(let p=0;p<4;p++)for(let r=53;r<58;r++){const[x,y]=cell(p,0,r);s+=tile(x,y,COL[p])}
 ['6 6L6 9','6 6L9 6','9 6L9 9','6 9L9 9'].forEach((d,slot)=>s+=`<path d="M7.5 7.5L${d}Z" fill="${COL[OWNER[slot]]}"/>`);
 s+='<circle cx="7.5" cy="7.5" r=".5" fill="#fff6e2"/></svg>';$('board').insertAdjacentHTML('afterbegin',s)}
-const T=[0,1,2,3].map(p=>[0,1,2,3].map(k=>{const b=document.createElement('button');b.className='pawn';b.innerHTML=pawn(p);b.tabIndex=-1;b.setAttribute('aria-label',NAME[p]+' '+(k+1));b.onclick=e=>{if(e.detail===0&&phase==='pick'&&p===G.turn&&opts.includes(k))move(k)};$('board').append(b);return b}));
+const T=[0,1,2,3].map(p=>[0,1,2,3].map(k=>{const b=document.createElement('button');b.className='pawn';b.innerHTML=pawn(p);b.tabIndex=-1;b.setAttribute('aria-label',NAME[p]+' '+(k+1));b.onclick=e=>{if(e.detail===0&&phase==='pick'&&p===G.turn&&opts.includes(k))pickPawn(k)};$('board').append(b);return b}));
 
 // Audio iOS : le contexte est créé/débloqué DANS un geste (jamais au chargement, sinon il reste
 // suspendu), avec un buffer silencieux, et la session « playback » pour ignorer l'interrupteur silencieux.
@@ -289,7 +297,7 @@ const place=()=>{const info=frozen||safeInfo();
   if(el.dataset.face!==face){el.dataset.face=face;el.innerHTML=pawn(p,0,faceOf(p),n);
    el.setAttribute('aria-label',n>1?NAME[p]+' : '+n+' pions':NAME[p]+' '+(k+1))}
   const s=spot(p,k);el.style.transform=tf(s);el.style.zIndex=Math.round(s[1]*10)+10;
-  const c=phase==='pick'&&p===G.turn&&opts.includes(k);el.classList.toggle('can',c);el.tabIndex=c&&!el.hidden?0:-1}))};
+  const c=phase==='pick'&&p===G.turn&&opts.includes(k);el.classList.toggle('can',c);el.tabIndex=c&&!el.hidden?0:-1;if(n>1)el.setAttribute('aria-label',NAME[p]+' : '+n+' pions'+(c?', choisir lequel déplacer':''))}))};
 const say=t=>$('msg').textContent=t;
 const prog=p=>Math.round(G.pos[p].reduce((a,r)=>a+(r<0?0:r+1),0)/236*100); // avancement global : maison 0, départ 1, arrivée 59, sur 4 pions
 const GLOW=[0,1,2,3].map(p=>{const[x,y]=[[0,0],[9,0],[9,9],[0,9]][SLOT[p]];const d=document.createElement('div');d.className='hglow';d.dataset.p=p;d.style.left=(x+.24)/15*100+'%';d.style.top=(y+.24)/15*100+'%';d.style.setProperty('--c',COL[p]);d.style.setProperty('--dc',DEEP[p]);$('board').append(d);return d});
@@ -371,7 +379,48 @@ const throwDie=(vx,vy,done,swipe)=>{still();const g=gen,B=bounds();let[x,y]=dieP
  dieRaf=requestAnimationFrame(step)};
 const mini=(n,p=0)=>n?`<svg viewBox="0 0 62 62" role="img" aria-label="dernier dé : ${n}"><rect width="62" height="62" rx="12" fill="#fffaf0" stroke="#1d2b3a" stroke-width="3"/>${pips[n].map(i=>`<circle cx="${15+i%3*16}" cy="${15+(i/3|0)*16}" r="7" fill="${COL[p]}" stroke="${DEEP[p]}" stroke-width="1.15"/>`).join('')}</svg>`:'';
 
-const turn=()=>{phase='roll';opts=[];store('envol-game',G);hud();place();park(G.turn);
+// Pile de pions du même joueur sur une case, mais à des stades différents du parcours
+// (typiquement case de départ : nouveau pion à 0 et pion ayant bouclé le tour à 52,
+// qui va entrer dans le couloir). Toucher la pile demande lequel déplacer, au lieu de
+// déplacer d'office le premier. Seuls les pions légaux pour ce dé sont proposés (opts) :
+// s'il n'y en a qu'un de déplaçable, il part directement, sans question.
+const cellKey=(p,k)=>cell(p,k,G.pos[p][k]).join(',');
+const stackOpts=k=>opts.filter(j=>cellKey(G.turn,j)===cellKey(G.turn,k));
+const pawnLabel=(r,to,count)=>{let t,sub;
+ if(r<0){t='Pion de la maison';sub='Sortir sur la case de départ'}
+ else if(r===0){t='Nouveau pion';sub='Début du parcours : avance de '+val}
+ else if(r===52){t='Pion en fin de parcours';sub=to===58?'Tour complet : arrivée exacte':'Tour complet : vers la maison, avance de '+val}
+ else if(r>52){t='Pion dans le couloir';sub=to===58?'Arrivée exacte':'Vers l’arrivée : avance de '+val}
+ else{t='Pion sur la piste';sub='Avance de '+val}
+ if(hits(G.pos,G.turn,to).length)sub+=' · capture !';
+ else if(to>=0&&to<=52&&SAFE(abs(G.turn,to)))sub+=' · case protégée';
+ if(count>1)t+=' (×'+count+')';
+ return[t,sub]};
+const closeChooser=()=>{const c=$('chooser');if(c&&!c.hidden){c.hidden=true;c.innerHTML=''}};
+const openChooser=group=>{const p=G.turn,byPos=new Map();
+ group.forEach(k=>{const r=G.pos[p][k];if(!byPos.has(r))byPos.set(r,[]);byPos.get(r).push(k)});
+ const entries=[...byPos.entries()].sort((a,b)=>a[0]-b[0]); // nouveau pion d'abord, fin de parcours ensuite
+ if(entries.length<2){move(entries[0][1][0]);return}
+ const c=$('chooser');c.style.setProperty('--c',COL[p]);
+ c.innerHTML='<p>Quel pion déplacer ?</p>'+entries.map(([r,ks])=>{const[t,sub]=pawnLabel(r,target(r,val),ks.length);
+  return `<button type="button" data-k="${ks[0]}"><b>${t}</b><span>${sub}</span></button>`}).join('')
+  +'<button type="button" class="cancel" data-k="-1">Annuler</button>';
+ const[x,y]=cell(p,group[0],G.pos[p][group[0]]);
+ c.hidden=false;
+ const bw=$('board').clientWidth,cw=c.offsetWidth,ch=c.offsetHeight;
+ let left=(x+.5)/15*bw-cw/2;left=Math.max(4,Math.min(bw-cw-4,left));
+ let top=(y+1.15)/15*bw;if(top+ch>bw-4)top=(y-.15)/15*bw-ch;top=Math.max(4,top);
+ c.style.left=left+'px';c.style.top=top+'px';
+ say(val+' : quel pion déplacer ?');
+ c.querySelector('button')?.focus({preventScroll:true})};
+const pickPawn=k=>{if(phase!=='pick'||bot(G.turn)||!opts.includes(k))return;
+ const g=stackOpts(k);
+ if(new Set(g.map(j=>G.pos[G.turn][j])).size>1)openChooser(g);else move(k)};
+$('chooser').onclick=e=>{const b=e.target.closest('button[data-k]');if(!b)return;
+ const k=+b.dataset.k;closeChooser();
+ if(k>=0&&phase==='pick'&&opts.includes(k))move(k);else if(phase==='pick')say(val+' : choisissez un pion')};
+
+const turn=()=>{closeChooser();phase='roll';opts=[];store('envol-game',G);hud();place();park(G.turn);
  if(bot(G.turn)){say(NAME[G.turn]+' joue');later(()=>roll(),SPD[pref.speed].bot)}else say(NAME[G.turn]+', lancez le dé')};
 const next=()=>{let i=ORDER.indexOf(G.turn);do{i=(i+1)%4;G.turn=ORDER[i]}while(!G.kind[G.turn]||G.rank.includes(G.turn));turn()}; // sens horaire, en sautant absents et déjà classés
 // Le résultat est tiré dès le contact du doigt ; l'animation ne fait que l'habiller.
@@ -385,7 +434,7 @@ const rolled=()=>{const p=G.turn,S=SPD[pref.speed];seen[p]=val;hud();
  if(bot(p)){phase='wait';say(`${NAME[p]} a fait ${val}`);const k=brain(G.kind[p],G.pos,p,val);return later(()=>move(k),S.botPick)}
  if(new Set(opts.map(k=>G.pos[p][k])).size===1)return move(opts[0]);
  phase='pick';say(`${val} : choisissez un pion`);place()};
-const move=k=>{phase='move';const p=G.turn,from=G.pos[p][k],start=spot(p,k),S=SPD[pref.speed];
+const move=k=>{closeChooser();phase='move';const p=G.turn,from=G.pos[p][k],start=spot(p,k),S=SPD[pref.speed];
  frozen=safeInfo(); // affichage des cases protégées gelé pendant le trajet
  const res=apply(G.pos,p,k,val);opts=[];
  if(from>=0&&from<=52&&SAFE(abs(p,from))){ // le pion quitte une case protégée : ceux qui restent
@@ -417,9 +466,11 @@ const begin=(kind,old)=>{gen++;frozen=null;seen=[];store('envol-kind',kind);G=ol
  if(!Number.isInteger(G.turn)||G.turn<0||G.turn>3||!G.kind[G.turn])G.turn=ORDER.find(p=>G.kind[p]);T.flat().forEach(e=>{e.getAnimations().forEach(a=>a.cancel());delete e.dataset.face});turn()};
 
 $('roll').onclick=e=>{if(e.detail===0&&!bot(G.turn))roll()};
-addEventListener('keydown',e=>{if(e.code==='Space'&&!e.repeat&&!e.target.closest('button,select,dialog')&&!document.querySelector('dialog[open]')&&!bot(G.turn)){e.preventDefault();roll()}});
+addEventListener('keydown',e=>{if(e.code==='Escape'&&!$('chooser').hidden){closeChooser();if(phase==='pick')say(val+' : choisissez un pion');return}if(e.code==='Space'&&!e.repeat&&!e.target.closest('button,select,dialog')&&!document.querySelector('dialog[open]')&&!bot(G.turn)){e.preventDefault();roll()}});
 const boardXY=e=>{const b=$('board').getBoundingClientRect();return[(e.clientX-b.left)/b.width*15,(e.clientY-b.top)/b.height*15,b.width/15]};
 $('stage').addEventListener('pointerdown',e=>{if(e.button||!e.isPrimary)return;
+ if(e.target.closest?.('#chooser'))return;
+ if(!$('chooser').hidden){closeChooser();if(phase==='pick')say(val+' : choisissez un pion');return}
  if(phase==='roll'&&!bot(G.turn)){const[x,y,u]=boardXY(e);
   // Le dé ne réagit que si le doigt se pose sur le dé lui-même (sa boîte de 2,2 cases,
   // légèrement resserrée) : toucher ailleurs sur le plateau ne fait rien.
@@ -427,7 +478,7 @@ $('stage').addEventListener('pointerdown',e=>{if(e.button||!e.isPrimary)return;
   drag={id:e.pointerId,x0:x,y0:y,dx:diePos[0]-x,dy:diePos[1]-y,pts:[{x,y,t:performance.now()}],moved:false};
   try{$('stage').setPointerCapture(e.pointerId)}catch{}return}
  if(phase!=='pick'||bot(G.turn))return;const[bx,by]=boardXY(e),x=bx-.5,y=by-.5;
- let k=-1,d=1.5;for(const o of opts){const s=spot(G.turn,o),q=Math.hypot(s[0]-x,s[1]-y);if(q<d){d=q;k=o}}if(k>=0)move(k)});
+ let k=-1,d=1.5;for(const o of opts){const s=spot(G.turn,o),q=Math.hypot(s[0]-x,s[1]-y);if(q<d){d=q;k=o}}if(k>=0)pickPawn(k)});
 $('stage').addEventListener('pointermove',e=>{if(!drag||e.pointerId!==drag.id)return;const[x,y]=boardXY(e);
  if(Math.hypot(x-drag.x0,y-drag.y0)>.25)drag.moved=true;
  if(drag.moved){const B=bounds();diePos=[Math.max(0,Math.min(12.8,x+drag.dx)),Math.max(B.minY,Math.min(B.maxY,y+drag.dy))];showDie();
@@ -455,7 +506,7 @@ const refreshFaces=()=>{T.forEach(b=>b.forEach(el=>delete el.dataset.face));if(G
  document.querySelectorAll('#rows .row').forEach((r,p)=>r.querySelector('.ric').innerHTML=pawn(p,1));
  if($('faces').open)$('facegrid').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',faceOf(facePlayer)===+b.dataset.f))};
 const setFace=(p,i)=>{pref.faces[p]=i;prefs();refreshFaces()};
-const openFaces=p=>{facePlayer=p;$('facet').textContent='Smiley de '+NAME[p];
+const openFaces=p=>{closeChooser();facePlayer=p;$('facet').textContent='Smiley de '+NAME[p];
  $('facegrid').innerHTML=SMILE.map((_,i)=>`<button type="button" data-f="${i}" aria-pressed="${faceOf(p)===i}" aria-label="${FACE_NAME[i]}" title="${FACE_NAME[i]}">${pawn(p,1,i)}</button>`).join('');
  $('faces').showModal()};
 $('players').onclick=e=>{const b=e.target.closest('button[data-p]');if(b)openFaces(+b.dataset.p)};
@@ -464,7 +515,7 @@ $('faceclose').onclick=()=>$('faces').close();
 const picks=()=>[0,1,2,3].map(p=>+$('k'+p).value);
 // « Garder la partie » change qui tient une couleur en cours de jeu ; ajouter ou retirer une couleur demande une nouvelle partie.
 const fit=()=>{const k=picks();$('swap').hidden=phase==='over'||k.some((v,p)=>!v!==!G.kind[p])||k.every((v,p)=>v===G.kind[p]);$('err').textContent=''};
-const setup=()=>{G.kind.forEach((k,p)=>$('k'+p).value=k);fit();$('setup').showModal()};
+const setup=()=>{closeChooser();G.kind.forEach((k,p)=>$('k'+p).value=k);fit();$('setup').showModal()};
 $('new').onclick=setup;$('rows').onchange=fit;
 $('setup').querySelector('.quick').onclick=e=>{const q=e.target.dataset.q;if(q){[...q].forEach((v,p)=>$('k'+p).value=v);fit()}};
 $('cancel').onclick=()=>$('setup').close();
