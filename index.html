@@ -141,7 +141,7 @@ const SMILE=[
 `<path d="M14.5 22q4 3 8 0M25.5 22q4 3 8 0" fill="none" stroke="#1d2b3a" stroke-width="2.8" stroke-linecap="round"/><circle cx="24" cy="30.5" r="2.6" fill="none" stroke="#1d2b3a" stroke-width="2.4"/><text x="33" y="15" font-size="10" font-weight="700" fill="#1d2b3a">z</text><text x="37.5" y="10" font-size="7" font-weight="700" fill="#1d2b3a">z</text>`,
 `<path d="M24 1.5L16.5 13.5h15Z" fill="#7b2d8b"/><path d="M20.8 7.5h6.4M18.6 11h10.8" stroke="#f4b942" stroke-width="2.2" stroke-linecap="round"/><circle cx="24" cy="2.2" r="2.6" fill="#f4b942"/><circle cx="18.5" cy="22.5" r="2.5" fill="#1d2b3a"/><circle cx="29.5" cy="22.5" r="2.5" fill="#1d2b3a"/><path d="M16.5 27q7.5 6.5 15 0q-1 7-7.5 7t-7.5-7Z" fill="#1d2b3a"/><ellipse cx="24" cy="32.8" rx="3.8" ry="2" fill="#ff6b8a"/>`];
 const FACE_NAME=['Déterminé','Clin d’œil','Rire','Cool','Yeux étoiles','Yeux cœurs','Étourdi','Fâché','Endormi','Fête'];
-const pawn=(p,m,f=faceOf(p))=>`<svg viewBox="0 0 48 48" aria-hidden="true">${m?'':'<circle class="ring" cx="24" cy="24" r="23" fill="none" stroke="#1d2b3a" stroke-width="1.8" stroke-dasharray="5 4" opacity=".75"/><ellipse cx="24" cy="43" rx="12" ry="3" fill="#1d2b3a" opacity=".28"/>'}<circle cx="24" cy="24" r="16.5" fill="${COL[p]}" stroke="#fff" stroke-width="3"/><ellipse cx="18" cy="15.5" rx="5" ry="3" fill="#fff" opacity=".35" transform="rotate(-25 18 15.5)"/><circle cx="14.8" cy="27.5" r="2.8" fill="#ff8fa3" opacity=".65"/><circle cx="33.2" cy="27.5" r="2.8" fill="#ff8fa3" opacity=".65"/>${SMILE[f]}</svg>`;
+const pawn=(p,m,f=faceOf(p),n=0)=>`<svg viewBox="0 0 48 48" aria-hidden="true">${m?'':'<circle class="ring" cx="24" cy="24" r="23" fill="none" stroke="#1d2b3a" stroke-width="1.8" stroke-dasharray="5 4" opacity=".75"/><ellipse cx="24" cy="43" rx="12" ry="3" fill="#1d2b3a" opacity=".28"/>'}<circle cx="24" cy="24" r="16.5" fill="${COL[p]}" stroke="#fff" stroke-width="3"/><ellipse cx="18" cy="15.5" rx="5" ry="3" fill="#fff" opacity=".35" transform="rotate(-25 18 15.5)"/>${n>1?`<text x="24" y="32.5" text-anchor="middle" font-size="23" font-weight="800" fill="#fff" stroke="#1d2b3a" stroke-width="1.1" paint-order="stroke">${n}</text>`:`<circle cx="14.8" cy="27.5" r="2.8" fill="#ff8fa3" opacity=".65"/><circle cx="33.2" cy="27.5" r="2.8" fill="#ff8fa3" opacity=".65"/>${SMILE[f]}`}</svg>`;
 const pips={1:[4],2:[2,6],3:[2,4,6],4:[0,2,6,8],5:[0,2,4,6,8],6:[0,2,3,5,6,8]};
 const FACE={1:[0,0],6:[0,180],2:[0,90],5:[0,-90],3:[90,0],4:[-90,0]};
 $('die').innerHTML=[1,2,3,4,5,6].map(n=>`<svg viewBox="0 0 62 62" style="transform:rotateX(${FACE[n][0]}deg) rotateY(${FACE[n][1]}deg) translateZ(calc(var(--s)*.389))"><rect width="62" height="62" rx="4" fill="#d9c69c"/><rect x="2" y="2" width="58" height="58" rx="11" fill="#fffaf0"/>${pips[n].map(i=>`<circle cx="${15+i%3*16}" cy="${15+(i/3|0)*16}" r="${n===1?8:5.6}" fill="${n===1?'#c92743':'#1d2b3a'}"/>`).join('')}</svg>`).join('');
@@ -219,11 +219,41 @@ const applause=()=>withAudio(()=>{try{const n=ac.currentTime,D=2.6,master=ac.cre
   let out=g;if(ac.createStereoPanner){const pan=ac.createStereoPanner();pan.pan.value=Math.random()*1.6-.8;g.connect(pan);out=pan}
   src.connect(bp).connect(g);out.connect(master);src.start(t);src.stop(t+.13)}}catch{}});
 
+// Case protégée : un seul pion du dessus se voit, tous les autres sont entièrement dessous
+// (invisibles, sans dépasser ni badge). Le dessus est le joueur dont c'est le tour s'il y a un
+// pion ; sinon la couleur qui se voyait en dernier sur cette case (G.top, mémorisée par case).
+// Un seul pion dessus : smiley normal. Deux ou plus : le chiffre (2/3/4) remplace le smiley.
+// Si la couleur du dessus part, la suivante est celle arrivée le plus récemment (G.arr/G.seq).
+// Pendant un déplacement, l'affichage d'avant le coup est gelé : ça ne change qu'à l'atterrissage.
+let frozen=null;
+const safeInfo=()=>{const info=new Map();
+ for(let i=0;i<4;i++){const a=i*13,occ=[];
+  G.pos.forEach((b,p)=>{if(G.kind[p])b.forEach((r,k)=>{if(r>=0&&r<=52&&abs(p,r)===a)occ.push([p,k])})});
+  if(!occ.length){G.top[i]=-1;continue}
+  const owners=[...new Set(occ.map(([p])=>p))];
+  let top;
+  if(owners.includes(G.turn))top=G.turn;
+  else if(owners.includes(G.top[i]))top=G.top[i];
+  else top=owners.sort((u,v)=>{const seq=q=>Math.max(...occ.filter(([p])=>p===q).map(([p,k])=>G.arr[p][k])),
+     cnt=q=>occ.filter(([p])=>p===q).length;
+    return seq(v)-seq(u)||cnt(v)-cnt(u)||u-v})[0];
+  G.top[i]=top;
+  const mine=occ.filter(([p])=>p===top);
+  occ.forEach(([p,k])=>info.set(p*4+k,{show:p===top&&k===mine[0][1],count:p===top?mine.length:0}))}
+ return info};
 const spot=(p,k)=>{const r=G.pos[p][k],[x,y]=cell(p,k,r);if(r<0)return[x,y,1.25];
+ if(r<=52&&SAFE(abs(p,r)))return[x,y,1]; // pile sur case protégée : centrée, taille normale
  const same=[];G.pos.forEach((b,q)=>G.kind[q]&&b.forEach((s,j)=>{if(s>=0){const c=cell(q,j,s);if(c[0]===x&&c[1]===y)same.push(q*4+j)}}));
  if(same.length<2)return[x,y,1];const a=same.indexOf(p*4+k)/same.length*2*Math.PI+.8;return[x+.24*Math.cos(a),y+.24*Math.sin(a),.72]};
 const tf=([x,y,s])=>`translate(${x*100}%,${y*100}%) scale(${s})`;
-const place=()=>T.forEach((b,p)=>b.forEach((el,k)=>{el.hidden=!G.kind[p];const s=spot(p,k);el.style.transform=tf(s);el.style.zIndex=Math.round(s[1]*10)+10;const c=phase==='pick'&&p===G.turn&&opts.includes(k);el.classList.toggle('can',c);el.tabIndex=c?0:-1}));
+const place=()=>{const info=frozen||safeInfo();
+ T.forEach((b,p)=>b.forEach((el,k)=>{const e=info.get(p*4+k),n=e&&e.show?e.count:0;
+  el.hidden=!G.kind[p]||!!(e&&!e.show);
+  const face=n>1?'n'+n:'f'+faceOf(p);
+  if(el.dataset.face!==face){el.dataset.face=face;el.innerHTML=pawn(p,0,faceOf(p),n);
+   el.setAttribute('aria-label',n>1?NAME[p]+' : '+n+' pions':NAME[p]+' '+(k+1))}
+  const s=spot(p,k);el.style.transform=tf(s);el.style.zIndex=Math.round(s[1]*10)+10;
+  const c=phase==='pick'&&p===G.turn&&opts.includes(k);el.classList.toggle('can',c);el.tabIndex=c&&!el.hidden?0:-1}))};
 const say=t=>$('msg').textContent=t;
 const prog=p=>Math.round(G.pos[p].reduce((a,r)=>a+(r<0?0:r+1),0)/236*100); // avancement global : maison 0, départ 1, arrivée 59, sur 4 pions
 const GLOW=[[0,0],[9,0],[9,9],[0,9]].map(([x,y],p)=>{const d=document.createElement('div');d.className='hglow';d.dataset.p=p;d.style.left=(x+.24)/15*100+'%';d.style.top=(y+.24)/15*100+'%';d.style.setProperty('--c',COL[p]);d.style.setProperty('--dc',DEEP[p]);$('board').append(d);return d});
@@ -318,7 +348,13 @@ const rolled=()=>{const p=G.turn,S=SPD[pref.speed];seen[p]=val;hud();
  if(bot(p)){phase='wait';say(`${NAME[p]} a fait ${val}`);const k=brain(G.kind[p],G.pos,p,val);return later(()=>move(k),S.botPick)}
  if(new Set(opts.map(k=>G.pos[p][k])).size===1)return move(opts[0]);
  phase='pick';say(`${val} : choisissez un pion`);place()};
-const move=k=>{phase='move';const p=G.turn,from=G.pos[p][k],start=spot(p,k),S=SPD[pref.speed],res=apply(G.pos,p,k,val);opts=[];
+const move=k=>{phase='move';const p=G.turn,from=G.pos[p][k],start=spot(p,k),S=SPD[pref.speed];
+ frozen=safeInfo(); // affichage des cases protégées gelé pendant le trajet
+ const res=apply(G.pos,p,k,val);opts=[];
+ if(from>=0&&from<=52&&SAFE(abs(p,from))){ // le pion quitte une case protégée : ceux qui restent
+  const rest=[0,1,2,3].filter(j=>j!==k&&G.pos[p][j]>=0&&G.pos[p][j]<=52&&abs(p,G.pos[p][j])===abs(p,from));
+  frozen.delete(p*4+k); // le pion qui bouge redevient un smiley normal
+  if(rest.length)frozen.set(p*4+rest[0],{show:true,count:rest.length})} // ...affichent leur vrai nombre
  const path=[start];for(let r=from<0?0:from+1;r<=res.r;r++)path.push([...cell(p,k,r),1]);path[path.length-1]=spot(p,k);
  const stepMs=bot(p)?S.botStep:S.step,n=path.length-1,ms=calm.matches?0:Math.max(n*stepMs,bot(p)?260:S.step*2),el=T[p][k],hit=new Map(res.h.map(([q,j])=>[T[q][j],T[q][j].style.transform]));
  say(`${NAME[p]} avance de ${from<0?'sa maison':val}`.replace('avance de sa maison','quitte la maison'));
@@ -327,14 +363,21 @@ const move=k=>{phase='move';const p=G.turn,from=G.pos[p][k],start=spot(p,k),S=SP
  if(ms){const f=[{transform:tf(path[0])}];for(let i=1;i<=n;i++){const a=path[i-1],b=path[i];f.push({transform:tf([(a[0]+b[0])/2,(a[1]+b[1])/2-.28,1.12])},{transform:tf(b)})}
   el.animate(f,{duration:ms});for(const[h,t]of hit)h.animate([{transform:t},{transform:t}],{duration:ms})}
  for(let i=0;i<n;i++)tone(420+i*35,.03,'triangle',i*ms/n/1000);
- later(()=>{hud();const cap=res.h.length>0; // capture : petit temps savouré, vol de la victime ralenti + pause avant de rejouer
+ later(()=>{if(from>=0&&from<=52&&SAFE(abs(p,from)))G.arr[p][k]=0;
+  if(res.r>=0&&res.r<=52&&SAFE(abs(p,res.r)))G.arr[p][k]=++G.seq; // arrivée sur case protégée : ordre d'arrivée
+  frozen=null;place();hud();const cap=res.h.length>0; // capture : petit temps savouré, vol de la victime ralenti + pause avant de rejouer
   for(const[h,t]of hit)if(ms)h.animate([{transform:t},{transform:h.style.transform}],{duration:Math.max(bot(p)?260:120,stepMs*3)+(cap?350:0),easing:'ease-in'});
   if(cap)chomp();if(res.r===58){tone(660,.1);tone(880,.16,'triangle',.08)}
   const go=()=>{if(G.pos[p].every(r=>r===58)){if(!G.rank.length)applause();G.rank.push(p);const left=[0,1,2,3].filter(q=>G.kind[q]&&!G.rank.includes(q));if(left.length<2)return finish(left);return next()}
   res.again?turn():next()};
   if(cap)later(go,bot(p)?S.botCapture+750:850);else if(bot(p))later(go,S.botAfter);else go()},ms)};
 const finish=left=>{phase='over';G.rank.push(...left);store('envol-game',null);hud();place();say('Partie terminée');$('endt').textContent=NAME[G.rank[0]]+' gagne la partie';$('rank').innerHTML=G.rank.map(p=>`<li>${NAME[p]}</li>`).join('');$('end').showModal()};
-const begin=(kind,old)=>{gen++;seen=[];store('envol-kind',kind);G=old||{v:2,kind,pos:[0,1,2,3].map(()=>[-1,-1,-1,-1]),turn:kind.findIndex(k=>k===1),rank:[]};if(G.v!==2){G.pos=G.pos.map(b=>b.map(r=>r>=51?r+2:r));G.v=2}if(G.turn<0)G.turn=G.kind.findIndex(k=>k);T.flat().forEach(e=>e.getAnimations().forEach(a=>a.cancel()));turn()};
+const begin=(kind,old)=>{gen++;frozen=null;seen=[];store('envol-kind',kind);G=old||{v:2,kind,pos:[0,1,2,3].map(()=>[-1,-1,-1,-1]),turn:kind.findIndex(k=>k===1),rank:[],top:[-1,-1,-1,-1],arr:[0,1,2,3].map(()=>[0,0,0,0]),seq:0};if(G.v!==2){G.pos=G.pos.map(b=>b.map(r=>r>=51?r+2:r));G.v=2}
+ if(!Array.isArray(G.top)||G.top.length!==4)G.top=[-1,-1,-1,-1];G.top=G.top.map(v=>Number.isInteger(v)&&v>=-1&&v<4?v:-1);
+ if(!Array.isArray(G.arr)||G.arr.length!==4||G.arr.some(b=>!Array.isArray(b)||b.length!==4))G.arr=[0,1,2,3].map(()=>[0,0,0,0]);
+ G.arr=G.arr.map(b=>b.map(v=>Number.isInteger(v)&&v>0?v:0));
+ if(!Number.isInteger(G.seq)||G.seq<0)G.seq=Math.max(0,...G.arr.flat());
+ if(G.turn<0)G.turn=G.kind.findIndex(k=>k);T.flat().forEach(e=>{e.getAnimations().forEach(a=>a.cancel());delete e.dataset.face});turn()};
 
 $('roll').onclick=e=>{if(e.detail===0&&!bot(G.turn))roll()};
 addEventListener('keydown',e=>{if(e.code==='Space'&&!e.repeat&&!e.target.closest('button,select,dialog')&&!document.querySelector('dialog[open]')&&!bot(G.turn)){e.preventDefault();roll()}});
@@ -368,7 +411,7 @@ const buildRows=vals=>{$('rows').innerHTML=NAME.map((n,p)=>`<div class="row"><sp
  if(vals)vals.forEach((v,p)=>$('k'+p).value=v)};
 buildRows();
 let facePlayer=0;
-const refreshFaces=()=>{T.forEach((b,p)=>b.forEach(el=>el.innerHTML=pawn(p)));hud();
+const refreshFaces=()=>{T.forEach(b=>b.forEach(el=>delete el.dataset.face));if(G)place();hud();
  document.querySelectorAll('#rows .row').forEach((r,p)=>r.querySelector('.ric').innerHTML=pawn(p,1));
  if($('faces').open)$('facegrid').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',faceOf(facePlayer)===+b.dataset.f))};
 const setFace=(p,i)=>{pref.faces[p]=i;prefs();refreshFaces()};
