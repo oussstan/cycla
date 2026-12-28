@@ -29,7 +29,7 @@ button.pl{text-align:left;cursor:pointer}button.pl:active{transform:scale(.98)}
 .faces button{min-height:46px;border-radius:12px;background:#fff;border:2px solid #e3d5b8;padding:2px;display:grid;place-items:center}
 .faces button svg{width:38px;height:38px}
 .faces [aria-pressed=true]{border-color:var(--dark);background:#ffe9a8;box-shadow:0 0 0 2px #f4b942 inset}
-#facegrid button{min-height:58px}#facegrid button svg{width:48px;height:48px}
+#facegrid{grid-template-columns:repeat(6,minmax(0,1fr))}#facegrid button{min-height:54px}#facegrid button svg{width:44px;height:44px}
 #stage{container-type:size;position:relative;display:grid;place-items:center;min-height:0}
 #table{--mh:clamp(76px,15cqh,96px);position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);--bw:min(calc(100cqw - 16px),calc(100cqh - var(--mh)*2));width:calc(var(--bw) + 16px);height:calc(var(--bw) + var(--mh)*2);border-radius:22px;border:2px solid #2a6a86;background:radial-gradient(circle at 50% 38%,#16486a,#0e334e 72%);box-shadow:inset 0 0 0 5px #0a283e,inset 0 10px 24px #ffffff14,inset 0 -14px 28px #00000038,0 10px 24px #00000030}
 #board{--mh:clamp(76px,15cqh,96px);position:relative;width:min(calc(100cqw - 16px),calc(100cqh - var(--mh)*2));aspect-ratio:1;touch-action:none}
@@ -37,6 +37,8 @@ button.pl{text-align:left;cursor:pointer}button.pl:active{transform:scale(.98)}
 .pawn{position:absolute;left:0;top:0;width:6.6667%;height:6.6667%;padding:0;background:none;pointer-events:none;will-change:transform}
 .pawn svg{position:absolute;left:-14%;top:-14%;width:128%;height:128%;overflow:visible}
 .pawn .ring{visibility:hidden}
+.pawn.out svg{left:2%;top:2%;width:96%;height:96%} /* sur la piste : plus petit, entièrement dans la case, contour noir */
+.pawn.out .body{stroke:#000}
 .pawn.can .ring{visibility:visible}
 .hglow{position:absolute;width:36.8%;height:36.8%;border-radius:8.2%;border:2.25px solid var(--dc);border-color:color-mix(in srgb,var(--dc) 34%,#000);background:radial-gradient(closest-side,#0000001f,transparent 72%);box-shadow:0 0 10px 1px color-mix(in srgb,var(--dc) 42%,#000),inset 0 0 14px #00000033;opacity:0;z-index:2;pointer-events:none;transition:opacity .3s ease}
 .hglow.on{animation:hglow 1.8s ease-in-out infinite;will-change:opacity}
@@ -96,10 +98,11 @@ const rot=([x,y],n)=>{while(n--)[x,y]=[14-y,x];return[x,y]};
 const TRACK=[0,1,2,3].flatMap(n=>Q.map(c=>rot(c,n)));
 const NEST=[[1.6,1.6],[3.4,1.6],[3.4,3.4],[1.6,3.4]];
 const SAFE=a=>a%13===0; // cases colorées de la piste (départ de chaque couleur : 0,13,26,39) : protégées, aucune capture
-const abs=(p,r)=>(r+13*p)%52;
+const SLOT=[1,0,3,2],OWNER=[1,0,3,2]; // côtés échangés : Rouge en haut à droite, Vert en haut à gauche, Jaune en bas à gauche, Bleu en bas à droite (ordre des tours inchangé ; positions relatives, partie sauvegardée conservée)
+const abs=(p,r)=>(r+13*SLOT[p])%52;
 // position : -1 maison, 0-52 piste (52 = retour sur sa case de départ, tour complet), 53-57 couloir, 58 arrivée
-const cell=(p,k,r)=>{if(r<0){const o=[[0,0],[9,0],[9,9],[0,9]][p];return[NEST[k][0]+o[0],NEST[k][1]+o[1]]}
- return r<53?TRACK[abs(p,r)]:rot([r-52,7],p)};
+const cell=(p,k,r)=>{if(r<0){const o=[[0,0],[9,0],[9,9],[0,9]][SLOT[p]];return[NEST[k][0]+o[0],NEST[k][1]+o[1]]}
+ return r<53?TRACK[abs(p,r)]:rot([r-52,7],SLOT[p])};
 const target=(r,v)=>r<0?(v===6?0:null):r+v<=58?r+v:null;
 const legal=(pos,p,v)=>[0,1,2,3].filter(k=>pos[p][k]!==58&&target(pos[p][k],v)!==null);
 const hits=(pos,p,r)=>{if(r<0||r>52||SAFE(abs(p,r)))return[];const a=abs(p,r),o=[];
@@ -118,12 +121,12 @@ const brain=(kind,pos,p,v)=>{if(kind===3){const o=legal(pos,p,v);return o[Math.r
 const rnd=()=>{const b=new Uint8Array(1);do crypto.getRandomValues(b);while(b[0]>251);return b[0]%6+1};
 /*end*/
 const $=i=>document.getElementById(i),NAME=['Rouge','Vert','Jaune','Bleu'],COL=['#e63946','#27ae60','#f4b942','#2f80ed'],DEEP=['#a4133c','#177245','#c98a00','#1b4f9c'];
-const SPD=[{die:150,step:28,bot:650,skip:140,botStep:90,botPick:550,botSkip:750,botAfter:450,botCapture:800}]; // dé à vitesse maximale ; rythme de l'ordinateur plus lent et lisible
+const SPD=[{die:150,step:33,bot:650,skip:140,botStep:106,botPick:550,botSkip:750,botAfter:450,botCapture:800}]; // dé à vitesse maximale ; rythme de l'ordinateur plus lent et lisible
 const KIND=['Absent','Joueur','Difficile','Facile','Moyen'],bot=p=>G.kind[p]>1;
 const calm=matchMedia('(prefers-reduced-motion: reduce)');
 const store=(k,v)=>{try{if(v===undefined)return JSON.parse(localStorage.getItem(k));localStorage.setItem(k,JSON.stringify(v))}catch{return null}};
 const pref={sound:true,faces:[0,1,2,3],...store('envol-pref'),speed:0};
-pref.faces=[0,1,2,3].map((d,i)=>Number.isInteger(pref.faces?.[i])&&pref.faces[i]>=0&&pref.faces[i]<10?pref.faces[i]:d);
+pref.faces=[0,1,2,3].map((d,i)=>Number.isInteger(pref.faces?.[i])&&pref.faces[i]>=0&&pref.faces[i]<11?pref.faces[i]:d);
 pref.sound=pref.sound!==false; // son activé par défaut
 const faceOf=p=>pref.faces[p]; // toujours le plus rapide, même si un ancien réglage lent est enregistré
 let G,seen=[],phase='',val=0,gen=0,opts=[];
@@ -140,19 +143,19 @@ const SMILE=[
 `<path d="M15 19l7 7M22 19l-7 7M26 19l7 7M33 19l-7 7" stroke="#1d2b3a" stroke-width="2.8" stroke-linecap="round"/><path d="M16 31q2.7-2.6 5.3 0t5.4 0 5.3 0" fill="none" stroke="#1d2b3a" stroke-width="2.6" stroke-linecap="round"/>`,
 `<path d="M13.5 17.5l8 3.4M34.5 17.5l-8 3.4" stroke="#1d2b3a" stroke-width="3" stroke-linecap="round"/><circle cx="18.5" cy="24" r="2.4" fill="#1d2b3a"/><circle cx="29.5" cy="24" r="2.4" fill="#1d2b3a"/><path d="M18 34q6-4.5 12 0" fill="none" stroke="#1d2b3a" stroke-width="2.8" stroke-linecap="round"/>`,
 `<path d="M14.5 22q4 3 8 0M25.5 22q4 3 8 0" fill="none" stroke="#1d2b3a" stroke-width="2.8" stroke-linecap="round"/><circle cx="24" cy="30.5" r="2.6" fill="none" stroke="#1d2b3a" stroke-width="2.4"/><text x="33" y="15" font-size="10" font-weight="700" fill="#1d2b3a">z</text><text x="37.5" y="10" font-size="7" font-weight="700" fill="#1d2b3a">z</text>`,
-`<path d="M24 1.5L16.5 13.5h15Z" fill="#7b2d8b"/><path d="M20.8 7.5h6.4M18.6 11h10.8" stroke="#f4b942" stroke-width="2.2" stroke-linecap="round"/><circle cx="24" cy="2.2" r="2.6" fill="#f4b942"/><circle cx="18.5" cy="22.5" r="2.5" fill="#1d2b3a"/><circle cx="29.5" cy="22.5" r="2.5" fill="#1d2b3a"/><path d="M16.5 27q7.5 6.5 15 0q-1 7-7.5 7t-7.5-7Z" fill="#1d2b3a"/><ellipse cx="24" cy="32.8" rx="3.8" ry="2" fill="#ff6b8a"/>`];
-const FACE_NAME=['Déterminé','Clin d’œil','Rire','Cool','Yeux étoiles','Yeux cœurs','Étourdi','Fâché','Endormi','Fête'];
-const pawn=(p,m,f=faceOf(p),n=0)=>`<svg viewBox="0 0 48 48" aria-hidden="true">${m?'':'<circle class="ring" cx="24" cy="24" r="23" fill="none" stroke="#1d2b3a" stroke-width="1.8" stroke-dasharray="5 4" opacity=".75"/><ellipse cx="24" cy="43" rx="12" ry="3" fill="#1d2b3a" opacity=".28"/>'}<circle cx="24" cy="24" r="16.5" fill="${COL[p]}" stroke="#fff" stroke-width="3"/><ellipse cx="18" cy="15.5" rx="5" ry="3" fill="#fff" opacity=".35" transform="rotate(-25 18 15.5)"/>${n>1?`<text x="24" y="32.5" text-anchor="middle" font-size="23" font-weight="800" fill="#fff" stroke="#1d2b3a" stroke-width="1.1" paint-order="stroke">${n}</text>`:`<circle cx="14.8" cy="27.5" r="2.8" fill="#ff8fa3" opacity=".65"/><circle cx="33.2" cy="27.5" r="2.8" fill="#ff8fa3" opacity=".65"/>${SMILE[f]}`}</svg>`;
+`<path d="M24 1.5L16.5 13.5h15Z" fill="#7b2d8b"/><path d="M20.8 7.5h6.4M18.6 11h10.8" stroke="#f4b942" stroke-width="2.2" stroke-linecap="round"/><circle cx="24" cy="2.2" r="2.6" fill="#f4b942"/><circle cx="18.5" cy="22.5" r="2.5" fill="#1d2b3a"/><circle cx="29.5" cy="22.5" r="2.5" fill="#1d2b3a"/><path d="M16.5 27q7.5 6.5 15 0q-1 7-7.5 7t-7.5-7Z" fill="#1d2b3a"/><ellipse cx="24" cy="32.8" rx="3.8" ry="2" fill="#ff6b8a"/>`,``]; // dernier choix : sans visage, juste le rond de couleur
+const FACE_NAME=['Déterminé','Clin d’œil','Rire','Cool','Yeux étoiles','Yeux cœurs','Étourdi','Fâché','Endormi','Fête','Sans visage'];
+const pawn=(p,m,f=faceOf(p),n=0)=>`<svg viewBox="0 0 48 48" aria-hidden="true">${m?'':'<circle class="ring" cx="24" cy="24" r="23" fill="none" stroke="#1d2b3a" stroke-width="1.8" stroke-dasharray="5 4" opacity=".75"/><ellipse cx="24" cy="43" rx="12" ry="3" fill="#1d2b3a" opacity=".28"/>'}<circle class="body" cx="24" cy="24" r="16.5" fill="${COL[p]}" stroke="#fff" stroke-width="3"/>${f===10&&n<=1?'':'<ellipse cx="18" cy="15.5" rx="5" ry="3" fill="#fff" opacity=".35" transform="rotate(-25 18 15.5)"/>'}${n>1?`<text x="24" y="32.5" text-anchor="middle" font-size="23" font-weight="800" fill="#fff" stroke="#1d2b3a" stroke-width="1.1" paint-order="stroke">${n}</text>`:f===10?'':`<circle cx="14.8" cy="27.5" r="2.8" fill="#ff8fa3" opacity=".65"/><circle cx="33.2" cy="27.5" r="2.8" fill="#ff8fa3" opacity=".65"/>${SMILE[f]}`}</svg>`;
 const pips={1:[4],2:[2,6],3:[2,4,6],4:[0,2,6,8],5:[0,2,4,6,8],6:[0,2,3,5,6,8]};
 const FACE={1:[0,0],6:[0,180],2:[0,90],5:[0,-90],3:[90,0],4:[-90,0]};
 $('die').innerHTML=[1,2,3,4,5,6].map(n=>`<svg viewBox="0 0 62 62" style="transform:rotateX(${FACE[n][0]}deg) rotateY(${FACE[n][1]}deg) translateZ(calc(var(--s)*.389))"><rect width="62" height="62" rx="4" fill="#d9c69c"/><rect x="2" y="2" width="58" height="58" rx="11" fill="#fffaf0"/>${pips[n].map(i=>`<circle cx="${15+i%3*16}" cy="${15+(i/3|0)*16}" r="${n===1?8:5.6}"/>`).join('')}</svg>`).join('');
 
 {let s='<svg viewBox="0 0 15 15" aria-hidden="true"><rect width="15" height="15" fill="#fff6e2"/>';
-[[0,0],[9,0],[9,9],[0,9]].forEach(([x,y],p)=>{s+=`<rect class="house" data-p="${p}" x="${x+.24}" y="${y+.24}" width="5.52" height="5.52" rx=".45" fill="${COL[p]}"/><rect x="${x+1.08}" y="${y+1.08}" width="3.84" height="3.84" rx=".75" fill="#fff6e2"/>`;
+[[0,0],[9,0],[9,9],[0,9]].forEach(([x,y],slot)=>{const p=OWNER[slot];s+=`<rect class="house" data-p="${p}" x="${x+.24}" y="${y+.24}" width="5.52" height="5.52" rx=".45" fill="${COL[p]}"/><rect x="${x+1.08}" y="${y+1.08}" width="3.84" height="3.84" rx=".75" fill="#fff6e2"/>`;
  NEST.forEach(([nx,ny])=>s+=`<circle cx="${x+nx+.5}" cy="${y+ny+.5}" r=".56" fill="${COL[p]}" opacity=".28"/><circle cx="${x+nx+.5}" cy="${y+ny+.5}" r=".56" fill="none" stroke="${DEEP[p]}" stroke-width=".09"/>`)});
-TRACK.forEach(([x,y],i)=>{const st=i%13===0;s+=tile(x,y,st?COL[i/13]:'#eedfbd')});
+TRACK.forEach(([x,y],i)=>{const st=i%13===0;s+=tile(x,y,st?COL[OWNER[i/13]]:'#eedfbd')});
 for(let p=0;p<4;p++)for(let r=53;r<58;r++){const[x,y]=cell(p,0,r);s+=tile(x,y,COL[p])}
-['6 6L6 9','6 6L9 6','9 6L9 9','6 9L9 9'].forEach((d,p)=>s+=`<path d="M7.5 7.5L${d}Z" fill="${COL[p]}"/>`);
+['6 6L6 9','6 6L9 6','9 6L9 9','6 9L9 9'].forEach((d,slot)=>s+=`<path d="M7.5 7.5L${d}Z" fill="${COL[OWNER[slot]]}"/>`);
 s+='<circle cx="7.5" cy="7.5" r=".5" fill="#fff6e2"/></svg>';$('board').insertAdjacentHTML('afterbegin',s)}
 const T=[0,1,2,3].map(p=>[0,1,2,3].map(k=>{const b=document.createElement('button');b.className='pawn';b.innerHTML=pawn(p);b.tabIndex=-1;b.setAttribute('aria-label',NAME[p]+' '+(k+1));b.onclick=e=>{if(e.detail===0&&phase==='pick'&&p===G.turn&&opts.includes(k))move(k)};$('board').append(b);return b}));
 
@@ -249,7 +252,7 @@ const spot=(p,k)=>{const r=G.pos[p][k],[x,y]=cell(p,k,r);if(r<0)return[x,y,1.25]
 const tf=([x,y,s])=>`translate(${x*100}%,${y*100}%) scale(${s})`;
 const place=()=>{const info=frozen||safeInfo();
  T.forEach((b,p)=>b.forEach((el,k)=>{const e=info.get(p*4+k),n=e&&e.show?e.count:0;
-  el.hidden=!G.kind[p]||!!(e&&!e.show);
+  el.hidden=!G.kind[p]||!!(e&&!e.show);el.classList.toggle('out',G.pos[p][k]>=0);
   const face=n>1?'n'+n:'f'+faceOf(p);
   if(el.dataset.face!==face){el.dataset.face=face;el.innerHTML=pawn(p,0,faceOf(p),n);
    el.setAttribute('aria-label',n>1?NAME[p]+' : '+n+' pions':NAME[p]+' '+(k+1))}
@@ -257,7 +260,7 @@ const place=()=>{const info=frozen||safeInfo();
   const c=phase==='pick'&&p===G.turn&&opts.includes(k);el.classList.toggle('can',c);el.tabIndex=c&&!el.hidden?0:-1}))};
 const say=t=>$('msg').textContent=t;
 const prog=p=>Math.round(G.pos[p].reduce((a,r)=>a+(r<0?0:r+1),0)/236*100); // avancement global : maison 0, départ 1, arrivée 59, sur 4 pions
-const GLOW=[[0,0],[9,0],[9,9],[0,9]].map(([x,y],p)=>{const d=document.createElement('div');d.className='hglow';d.dataset.p=p;d.style.left=(x+.24)/15*100+'%';d.style.top=(y+.24)/15*100+'%';d.style.setProperty('--c',COL[p]);d.style.setProperty('--dc',DEEP[p]);$('board').append(d);return d});
+const GLOW=[0,1,2,3].map(p=>{const[x,y]=[[0,0],[9,0],[9,9],[0,9]][SLOT[p]];const d=document.createElement('div');d.className='hglow';d.dataset.p=p;d.style.left=(x+.24)/15*100+'%';d.style.top=(y+.24)/15*100+'%';d.style.setProperty('--c',COL[p]);d.style.setProperty('--dc',DEEP[p]);$('board').append(d);return d});
 const hud=()=>{$('players').innerHTML=NAME.map((n,p)=>`<button type="button" class="pl ${G.kind[p]?p===G.turn?'on':'':'off'}" data-p="${p}" title="Choisir le smiley de ${n}" aria-label="Choisir le smiley de ${n}" style="--c:${COL[p]}"><b>${pawn(p,1)}${n}</b>${KIND[G.kind[p]]}<i>${G.kind[p]?G.pos[p].filter(r=>r===58).length+'/4 · '+prog(p)+' %'+mini(seen[p],p):''}</i></button>`).join('');
  const gt=phase==='over'?-1:G.turn;GLOW.forEach(el=>el.classList.toggle('on',+el.dataset.p===gt))
  for(const i of['tray','board'])$(i).style.setProperty('--c',COL[G.turn]);const dieEl=$('die');dieEl.style.setProperty('--pip',COL[G.turn]);dieEl.style.setProperty('--pip-edge',DEEP[G.turn]);
@@ -282,7 +285,7 @@ const park=()=>{still();const B=bounds();diePos[1]=Math.max(B.minY,Math.min(B.ma
 // une pose finale en courbe de Hermite (vitesse angulaire initiale conservée, arrivée à vitesse nulle).
 // Physique en sous-pas de 1/240 s, friction exponentielle exacte : identique à 30, 60 ou 120 Hz.
 const throwDie=(vx,vy,done,swipe)=>{still();const g=gen,B=bounds();let[x,y]=diePos,last=performance.now();
- const FR=4.4,TUMB=110,STEER=2.6; // FR = visée moyenne ; friction réelle ci-dessous, plus faible à grande vitesse, plus forte en fin de course
+ const FR=5,TUMB=118,STEER=2.9; // mouvement plus vif à durée égale : vitesse initiale et culbute amplifiées, friction renforcée en proportion (voir ci-dessous)
  // Durée proportionnelle au geste : balayage doux = roule moins longtemps, balayage fort/long = plus longtemps.
  // Vitesse (14→42 u/s) pour 80 %, distance du doigt (0,5→5,5 cases) pour 20 %, lissage smoothstep,
  // facteur borné 0,75→1,45 (geste moyen ≈ 1). Toucher/robot : force tirée (20→32) → facteur varié ~0,83→1,23.
@@ -290,7 +293,8 @@ const throwDie=(vx,vy,done,swipe)=>{still();const g=gen,B=bounds();let[x,y]=dieP
  let tF=clamp01((sp0-14)/28);
  if(swipe)tF=.8*tF+.2*clamp01((swipe.dist-.5)/5);
  const swipeF=.75+.7*(tF*tF*(3-2*tF));
- const slow=(Math.random()<.5?1:1.3)*swipeF; // × alternance aléatoire 1 / 1,3 conservée
+ const slow=(Math.random()<.5?1:1.3)*swipeF*1.1; // × alternance aléatoire 1 / 1,3 conservée ; 1,1 compense la vitesse amplifiée pour garder la même durée totale
+ vx*=1.28;vy*=1.28; // plus de voyage et d'énergie dans le même temps
  const newTilt=Math.random()*30-15,dTilt=newTilt-tilt;
  // Bascule dans le repère du résultat sans aucun saut visuel (angles compensés), puis visée du résultat.
  let A=[dieRx+FACE[shownFace][0]-FACE[val][0],dieRy+FACE[shownFace][1]-FACE[val][1],dieZ];
@@ -304,7 +308,7 @@ const throwDie=(vx,vy,done,swipe)=>{still();const g=gen,B=bounds();let[x,y]=dieP
  aim();
  const step=now=>{if(g!==gen)return;const dtF=Math.min(.05,Math.max(0,(now-last)/1000))/slow;last=now;
   const n=Math.max(1,Math.ceil(dtF/(1/240))),h=dtF/n;let bounceVol=0,bounceFreq=1700;
-  for(let s=0;s<n;s++){elapsed+=h;let fric=3.4+5*Math.exp(-Math.hypot(vx,vy)/6); // roule franchement au début, freinage franc sur les dernières culbutes (durée totale ~conservée)
+  for(let s=0;s<n;s++){elapsed+=h;let fric=(3.4+5*Math.exp(-Math.hypot(vx,vy)/6))*1.2; // roule franchement au début, freinage franc sur les dernières culbutes (durée totale ~conservée)
    if(!fin){const w=W(),P=A.map((a,i)=>a+w[i]/FR),blend=1-Math.exp(-12*h);
     for(let i=0;i<3;i++){C[i]+=(STEER*(T[i]-P[i])-C[i])*blend;A[i]+=(w[i]+C[i])*h}
     rotAcc+=Math.hypot(w[0]+C[0],w[1]+C[1])*h;
@@ -316,18 +320,18 @@ const throwDie=(vx,vy,done,swipe)=>{still();const g=gen,B=bounds();let[x,y]=dieP
    if(x>12.8){x=25.6-x;hit=Math.abs(vx);vx=-hit*(hit>3?.82:.55);bounceFreq=1700}
    if(y<B.minY){y=2*B.minY-y;hit=Math.max(hit,Math.abs(vy));vy=Math.abs(vy)*(Math.abs(vy)>3?.82:.55);bounceFreq=1550}
    if(y>B.maxY){y=2*B.maxY-y;hit=Math.max(hit,Math.abs(vy));vy=-Math.abs(vy)*(Math.abs(vy)>3?.82:.55);bounceFreq=1550}
-   if(hit){bounceVol=Math.max(bounceVol,.08+.18*Math.min(1,hit/25));if(!fin)aim()}
-   if(!fin&&Math.hypot(vx,vy)<=5.5){const w=W(),resid=Math.hypot(T[0]-A[0],T[1]-A[1]);
-    fin={t0:elapsed,dur:Math.min(.34,Math.max(.2,resid/720)),A:[...A],W:w.map((v,i)=>v+C[i]),tgt:[...T]}}
+   if(hit){bounceVol=Math.max(bounceVol,.08+.18*Math.min(1,hit/32));if(!fin)aim()}
+   if(!fin&&Math.hypot(vx,vy)<=7){const w=W(),resid=Math.hypot(T[0]-A[0],T[1]-A[1]);
+    fin={t0:elapsed,dur:Math.min(.34,Math.max(.2,resid/800)),A:[...A],W:w.map((v,i)=>v+C[i]),tgt:[...T]}}
   }
   const sp=Math.hypot(vx,vy);diePos=[x,y];showDie();
-  hop+=(Math.min(1,sp/22)-hop)*(1-Math.exp(-14*dtF));
+  hop+=(Math.min(1,sp/28)-hop)*(1-Math.exp(-14*dtF));
   const u=fin?Math.min(1,(elapsed-fin.t0)/fin.dur):0,hopR=fin?hop*(1-u*u*(3-2*u)):hop;
   LIFT.style.transform=`translate3d(0,${(-26*hopR).toFixed(2)}%,0) scale(${(1+.16*hopR).toFixed(4)})`;
   SHADE.style.transform=`translate3d(${(9+14*hopR).toFixed(2)}%,${(14+16*hopR).toFixed(2)}%,0) scale(${(1+.12*hopR).toFixed(4)})`;
   DIE.style.transform=cube(val,A[0],A[1],A[2]);
   if(bounceVol&&now-lastClack>35){lastClack=now;clack(bounceVol,0,bounceFreq)}
-  else if(!fin&&rotAcc>100&&sp>4&&now-lastClack>45){lastClack=now;rotAcc=0;clack(Math.min(.2,.05+sp*.005),0,2300)}
+  else if(!fin&&rotAcc>100&&sp>4&&now-lastClack>45){lastClack=now;rotAcc=0;clack(Math.min(.2,.05+sp*.004),0,2300)}
   if(!fin||u<1){dieRaf=requestAnimationFrame(step)}
   else{tilt=newTilt;const norm=a=>((a+180)%360+360)%360-180;dieRx=norm(T[0]);dieRy=norm(T[1]);dieZ=0;
    LIFT.style.transform='';SHADE.style.transform='';DIE.style.transform=cube(val,dieRx,dieRy,0);showDie();
