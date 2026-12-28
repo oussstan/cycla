@@ -6,7 +6,7 @@
 // whenever sw.js or the precache list changes; old caches are deleted
 // on activation, and skipWaiting + clients.claim make the new worker
 // take over immediately (the page reloads once on controllerchange).
-const CACHE = 'cycla-v5';
+const CACHE = 'cycla-v6';
 const ASSETS = [
   './',
   './index.html',

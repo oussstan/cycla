@@ -14,6 +14,7 @@ html[data-theme=lavande]{color-scheme:light;--sky:#d9d4ea;--panel:#e6e0f4;--ink:
 html[data-theme=foret]{--sky:#1d3a2f;--panel:#152c23;--ink:#f2f7ec;--soft:#bcd2bf;--cream:#f7f3e3;--dark:#20312a;--scene1:#26503e;--scene2:#2f6049;--scene3:#183228;--table1:#27523f;--table2:#18362a;--table-edge:#3f7a5c;--table-inset:#10241b;--accent:#26503e;--on-accent:#f2f7ec;--softbtn:#dde5cf;--backdrop:#0c2018cc}
 html[data-theme=crepuscule]{--sky:#4b3049;--panel:#3a2439;--ink:#fff1ec;--soft:#e3c2cb;--cream:#fff6ec;--dark:#402b3a;--scene1:#5d3d55;--scene2:#6f4a5e;--scene3:#3f283f;--table1:#5e3d57;--table2:#402a42;--table-edge:#8a5f7d;--table-inset:#2e1e30;--accent:#6f4a5e;--on-accent:#fff1ec;--softbtn:#eed9d2;--backdrop:#2a1628cc}
 html[data-theme=clair]{color-scheme:light;--sky:#eef1f4;--panel:#dde5ec;--ink:#26313c;--soft:#5d6b78;--cream:#ffffff;--dark:#26313c;--scene1:#e2e8ee;--scene2:#d5dde5;--scene3:#f5f7f9;--table1:#ffffff;--table2:#e2e9f0;--table-edge:#c3ced8;--table-inset:#dbe2e9;--accent:#33465c;--on-accent:#ffffff;--softbtn:#e3e9ef;--focus:#26313c;--backdrop:#26313ca6}
+html[data-theme=aube]{color-scheme:light;--sky:#d8e6f2;--panel:#f7e3d3;--ink:#33414f;--soft:#6d7684;--cream:#fffaf2;--dark:#33414f;--scene1:#bcd4ea;--scene2:#f2c9ae;--scene3:#e8eff7;--table1:#fdf0e2;--table2:#cfdff0;--table-edge:#b7c9dc;--table-inset:#e6d3bf;--accent:#5b7d9e;--on-accent:#fffaf2;--softbtn:#f3e2d2;--focus:#33414f;--backdrop:#3a4658a6}
 body,#scene *,.btn,.pl,#tray,#table{transition:background-color .45s ease,color .45s ease,fill .45s ease,border-color .45s ease}
 #scene rect{fill:var(--sky)}#scene .w1{fill:var(--scene1)}#scene .w2{fill:var(--scene2)}#scene .w3{fill:var(--scene3)}
 html:not([data-board=classique]) #board>svg{box-shadow:0 6px 18px #0000002e,inset 0 0 0 2px #ffffff40}
@@ -210,7 +211,11 @@ const BOARDS={
  nuit:{name:'Nuit profonde',bg:['#1e2740','#141a2c'],inner:'#252f4a',tile:'#2b3654',line:'#3d4a6e',lw:.03,pc:['#ff5964','#2ecc71','#ffc94d','#4da3ff'],deep:['#c23a44','#1f9d57','#d19a1f','#2f74c4'],
   tex:'<g fill="#dfe6ff">'+[[2.2,1.2],[6.8,.7],[12.6,1.5],[1,7.4],[13.9,6.9],[2.6,13.4],[7.6,14.2],[12.9,13.1],[5.2,5.4],[9.8,9.9],[.8,11.2],[14.1,10.6]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r=".09" opacity=".75"/>`).join('')+'</g>'},
  neon:{name:'Néon doux',bg:['#1a1233','#100a22'],inner:'#221847',tile:'#2c2057',line:'#4a3480',lw:.035,pc:['#ff3860','#00e676','#ffea3d','#00b0ff'],deep:['#ff7a99','#5cffb0','#fff38a','#63ccff'],
-  tex:'<g fill="none" stroke="#7b5cff" stroke-width=".04" opacity=".3">'+[3,6,9,12].map(v=>`<path d="M${v} 0V15M0 ${v}H15"/>`).join('')+'</g>'}};
+  tex:'<g fill="none" stroke="#7b5cff" stroke-width=".04" opacity=".3">'+[3,6,9,12].map(v=>`<path d="M${v} 0V15M0 ${v}H15"/>`).join('')+'</g>'},
+ ardoise:{name:'Ardoise douce',bg:['#4a5560','#39434c'],inner:'#57636e',tile:'#525e69',line:'#6b7885',lw:.03,pc:['#ff6b6b','#3ddc84','#ffd34d','#4da3ff'],deep:['#d64550','#27ae60','#e0a93e','#2f80ed'],
+  tex:'<g fill="none" stroke="#ffffff" stroke-width=".045" opacity=".14"><path d="M-1 5Q5 3.5 9 5.5T16 4.5"/><path d="M-1 11Q6 12.5 10 10.5T16 11.5"/><path d="M4 -1Q5 6 3.5 11T5 16"/></g>'},
+ bambou:{name:'Bambou',bg:['#eef3df','#dde8c4'],inner:'#f8fbf0',tile:'#e6efcf',line:'#bccb96',lw:.03,pc:['#d94f4f','#2f9e63','#e0a93e','#3578c8'],deep:['#a83a3a','#22744a','#b57f24','#2f639c'],
+  tex:'<g fill="none" stroke="#8fae5e" stroke-width=".06" opacity=".3">'+[2.5,7.5,12.5].map(x=>`<path d="M${x} 0V15"/><path d="M${x-1} 3.7h2M${x-1} 7.5h2M${x-1} 11.2h2"/>`).join('')+'</g>'}};
 const drawBoard=()=>{const B=BOARDS[pref.board],tile2=(x,y,f)=>`<rect x="${x+.05}" y="${y+.05}" width=".9" height=".9" rx=".22" fill="${f}"${B.lw?` stroke="${B.line}" stroke-width="${B.lw}"`:''}/>`;
  let s=`<svg viewBox="0 0 15 15" aria-hidden="true"><defs><linearGradient id="bgrad" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${B.bg[0]}"/><stop offset="1" stop-color="${B.bg[1]}"/></linearGradient></defs><rect width="15" height="15" fill="url(#bgrad)"/>${B.tex}`;
  [[0,0],[9,0],[9,9],[0,9]].forEach(([x,y],slot)=>{const p=OWNER[slot];s+=`<rect class="house" data-p="${p}" x="${x+.24}" y="${y+.24}" width="5.52" height="5.52" rx=".45" fill="${B.pc[p]}"${B.lw?` stroke="${B.deep[p]}" stroke-width="${B.lw*1.6}"`:''}/><rect x="${x+1.08}" y="${y+1.08}" width="3.84" height="3.84" rx=".75" fill="${B.inner}"/>`;
@@ -550,7 +555,7 @@ const endDrag=e=>{if(!drag||e.pointerId!==drag.id)return;const d=drag;drag=null;
  roll(vx,vy,{dist:Math.hypot(last.x-d.x0,last.y-d.y0)})}; // distance du geste → durée du roulement
 $('stage').addEventListener('pointerup',endDrag);
 $('stage').addEventListener('pointercancel',endDrag);
-const THEMES={ocean:['Océan profond','#143f5e','#0e2e47'],nuit:['Nuit calme','#161c33','#1f2745'],sable:['Sable doux','#e9ddc9','#f4ecdc'],lavande:['Brume lavande','#d9d4ea','#e6e0f4'],foret:['Forêt douce','#1d3a2f','#152c23'],crepuscule:['Crépuscule rosé','#4b3049','#3a2439'],clair:['Clair minimal','#eef1f4','#dde5ec']};
+const THEMES={ocean:['Océan profond','#143f5e','#0e2e47'],nuit:['Nuit calme','#161c33','#1f2745'],sable:['Sable doux','#e9ddc9','#f4ecdc'],lavande:['Brume lavande','#d9d4ea','#e6e0f4'],foret:['Forêt douce','#1d3a2f','#152c23'],crepuscule:['Crépuscule rosé','#4b3049','#3a2439'],clair:['Clair minimal','#eef1f4','#dde5ec'],aube:["Ciel d'aube",'#d8e6f2','#f7e3d3']};
 const applyTheme=()=>{document.documentElement.dataset.theme=pref.theme;
  document.querySelector('meta[name=theme-color]').content=THEMES[pref.theme][1];
  document.querySelectorAll('#themegrid button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.t===pref.theme));
