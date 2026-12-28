@@ -444,4 +444,10 @@ hot?.ready?hot.ready(boot):boot(hot?.data);
 }
 </script>
 
+<script>
+// Hors ligne : le service worker met le jeu en cache pour l'icône de l'écran d'accueil.
+if('serviceWorker' in navigator&&location.protocol==='https:'){
+ addEventListener('load',()=>{navigator.serviceWorker.register('sw.js').then(r=>r.update()).catch(()=>{})});
+}
+</script>
 </body></html>
