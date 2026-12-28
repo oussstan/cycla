@@ -38,7 +38,7 @@ button.pl{text-align:left;cursor:pointer}button.pl:active{transform:scale(.98)}
 .pawn svg{position:absolute;left:-14%;top:-14%;width:128%;height:128%;overflow:visible}
 .pawn .ring{visibility:hidden}
 .pawn.can .ring{visibility:visible}
-.hglow{position:absolute;width:36.8%;height:36.8%;border-radius:8.2%;border:1.5px solid var(--dc);border-color:color-mix(in srgb,var(--dc) 34%,#000);background:radial-gradient(closest-side,#0000001f,transparent 72%);box-shadow:0 0 10px 1px color-mix(in srgb,var(--dc) 42%,#000),inset 0 0 14px #00000033;opacity:0;z-index:2;pointer-events:none;transition:opacity .3s ease}
+.hglow{position:absolute;width:36.8%;height:36.8%;border-radius:8.2%;border:2.25px solid var(--dc);border-color:color-mix(in srgb,var(--dc) 34%,#000);background:radial-gradient(closest-side,#0000001f,transparent 72%);box-shadow:0 0 10px 1px color-mix(in srgb,var(--dc) 42%,#000),inset 0 0 14px #00000033;opacity:0;z-index:2;pointer-events:none;transition:opacity .3s ease}
 .hglow.on{animation:hglow 1.8s ease-in-out infinite;will-change:opacity}
 @keyframes hglow{0%,100%{opacity:.35}50%{opacity:.75}}
 #board{--u:calc(min(calc(100cqw - 16px),calc(100cqh - var(--mh)*2))/15);--s:calc(var(--u)*2.2);cursor:default}
@@ -192,6 +192,14 @@ const popOut=()=>withAudio(()=>{try{const n=ac.currentTime;
  g.gain.setValueAtTime(.0001,n);g.gain.exponentialRampToValueAtTime(.26,n+.015);g.gain.exponentialRampToValueAtTime(.001,n+.18);o.connect(g).connect(ac.destination);o.start(n);o.stop(n+.19);
  tone(880,.07,'triangle',.07);tone(1318,.1,'triangle',.12)}catch{}});
 
+
+// Petit « pop » discret et unique pour les boutons (Joueurs, Nouvelle partie, bandeau des joueurs, smileys…),
+// distinct du dé et de la capture ; le dé et les pions gardent leurs propres sons, pas de double son.
+const tap=()=>withAudio(()=>{try{const n=ac.currentTime,o=ac.createOscillator(),g=ac.createGain();
+ o.type='sine';o.frequency.setValueAtTime(540,n);o.frequency.exponentialRampToValueAtTime(820,n+.045);
+ g.gain.setValueAtTime(.0001,n);g.gain.exponentialRampToValueAtTime(.055,n+.008);g.gain.exponentialRampToValueAtTime(.001,n+.07);
+ o.connect(g).connect(ac.destination);o.start(n);o.stop(n+.075)}catch{}});
+addEventListener('click',e=>{const b=e.target.closest?.('button,select');if(!b||b.disabled||b.id==='roll'||b.classList.contains('pawn'))return;tap()},true);
 
 const spot=(p,k)=>{const r=G.pos[p][k],[x,y]=cell(p,k,r);if(r<0)return[x,y,1.25];
  const same=[];G.pos.forEach((b,q)=>G.kind[q]&&b.forEach((s,j)=>{if(s>=0){const c=cell(q,j,s);if(c[0]===x&&c[1]===y)same.push(q*4+j)}}));
