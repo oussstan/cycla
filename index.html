@@ -164,27 +164,56 @@ const T=[0,1,2,3].map(p=>[0,1,2,3].map(k=>{const b=document.createElement('butto
 
 // Audio iOS : le contexte est créé/débloqué DANS un geste (jamais au chargement, sinon il reste
 // suspendu), avec un buffer silencieux, et la session « playback » pour ignorer l'interrupteur silencieux.
-let ac,audioUnlocked=false;
-const ensureAudio=create=>{if(!pref.sound)return null;
- try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch{}
- if(!ac){if(!create)return null;
-  try{ac=new(window.AudioContext||window.webkitAudioContext)({latencyHint:'interactive'})}catch{return null}
-  ac.onstatechange=()=>{if(ac.state==='running')audioUnlocked=true}}
- if(ac.state!=='running')ac.resume().catch(()=>{});
- if(!audioUnlocked)try{const b=ac.createBuffer(1,1,ac.sampleRate),src=ac.createBufferSource();src.buffer=b;src.connect(ac.destination);src.start(0)}catch{}
+// Au retour d'arrière-plan (icône écran d'accueil), iOS peut laisser le contexte « interrupted » ou
+// bloqué : on le marque à re-débloquer, et si resume() ne le relance pas vite, on le FERME et on le
+// RECRÉE dans le geste suivant — sinon les taps ne réveillent plus jamais le son.
+let ac,noiseBuf,audioUnlocked=false,audioNeedsUnlock=true,audioNeedsRecreate=false,audioResumeAt=0;
+const audioSession=()=>{try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch{}};
+const silentUnlock=c=>{try{const b=c.createBuffer(1,1,c.sampleRate),src=c.createBufferSource();src.buffer=b;src.connect(c.destination);src.start(0)}catch{}};
+const newAudio=()=>{audioSession();let c;
+ try{c=new(window.AudioContext||window.webkitAudioContext)({latencyHint:'interactive'})}catch{return null}
+ c.onstatechange=()=>{if(c!==ac)return;
+  if(c.state==='running'){audioUnlocked=true;audioNeedsUnlock=false;audioNeedsRecreate=false}
+  else{audioUnlocked=false;audioNeedsUnlock=true;if(c.state==='interrupted'||c.state==='closed')audioNeedsRecreate=true}};
+ return c};
+const recreateAudio=()=>{const old=ac;ac=null;noiseBuf=null;audioUnlocked=false;audioNeedsUnlock=true;audioNeedsRecreate=false;
+ if(old){old.onstatechange=null;try{const p=old.close();if(p&&p.catch)p.catch(()=>{})}catch{}}
+ ac=newAudio();return ac};
+const tryResume=c=>{if(!c||c.state==='running')return;audioSession();audioResumeAt=performance.now();
+ try{const p=c.resume();if(p&&p.catch)p.catch(()=>{})}catch{}
+ setTimeout(()=>{if(c===ac&&c.state!=='running'){audioUnlocked=false;audioNeedsUnlock=true;audioNeedsRecreate=true}},350)};
+const ensureAudio=(create,gesture)=>{if(!pref.sound)return null;audioSession();
+ const stuck=ac&&ac.state!=='running'&&(ac.state==='closed'||ac.state==='interrupted'||audioNeedsRecreate||
+  (audioResumeAt&&performance.now()-audioResumeAt>350));
+ if(stuck&&gesture)recreateAudio();else if(stuck)audioNeedsRecreate=true; // hors geste : on attend le prochain tap
+ if(!ac){if(!create)return null;ac=newAudio();if(!ac)return null}
+ if(ac.state==='running'){audioUnlocked=true;audioNeedsUnlock=false;audioNeedsRecreate=false;return ac}
+ audioUnlocked=false;
+ if(gesture||audioNeedsUnlock)silentUnlock(ac);
+ tryResume(ac);
  return ac};
-const wake=()=>ensureAudio(true);
+const wake=()=>ensureAudio(true,true);
 for(const t of['pointerdown','touchstart','touchend','pointerup','click','keydown'])addEventListener(t,wake,{passive:true,capture:true});
-addEventListener('visibilitychange',()=>{if(!document.hidden&&audioUnlocked)wake()});
-addEventListener('pageshow',()=>{if(audioUnlocked)wake()});
-// Joue dès que le contexte tourne ; si reprise en cours, attend (brièvement) au lieu de jeter le son.
-const withAudio=fn=>{if(!pref.sound)return;const c=ensureAudio(false);if(!c)return;
- if(c.state==='running'){audioUnlocked=true;fn();return}
- let done=false;const go=()=>{if(!done&&c.state==='running'){done=true;audioUnlocked=true;fn()}};
- c.resume().then(go).catch(()=>{});setTimeout(go,150)};
+// Retour au premier plan : ne jamais créer hors geste, mais marquer à re-débloquer et tenter resume().
+const audioReturn=()=>{if(!ac)return;audioSession();
+ if(ac.state==='running'){audioUnlocked=true;audioNeedsUnlock=false;audioNeedsRecreate=false;return}
+ audioUnlocked=false;audioNeedsUnlock=true;tryResume(ac)};
+addEventListener('visibilitychange',()=>{if(document.hidden){if(ac){audioUnlocked=false;audioNeedsUnlock=true}}else audioReturn()});
+addEventListener('pageshow',audioReturn);
+addEventListener('focus',audioReturn);
+// Joue seulement si le contexte tourne, ou dès qu'il repart dans les ~200 ms ; plus tard, on jette
+// le son plutôt que de le jouer en retard, désynchronisé de l'animation.
+const withAudio=fn=>{if(!pref.sound)return;const c=ensureAudio(false,false);if(!c)return;
+ if(c.state==='running'){audioUnlocked=true;audioNeedsUnlock=false;fn();return}
+ const t0=performance.now();let done=false;
+ const go=()=>{if(done)return;
+  if(c!==ac||performance.now()-t0>200){done=true;return}
+  if(c.state==='running'){done=true;audioUnlocked=true;audioNeedsUnlock=false;fn()}};
+ try{const p=c.resume();if(p&&p.then)p.then(go).catch(()=>{})}catch{}
+ setTimeout(go,60);setTimeout(go,180);setTimeout(()=>{done=true},210)};
 const tone=(f,d=.05,t='triangle',at=0)=>withAudio(()=>{try{const o=ac.createOscillator(),g=ac.createGain(),n=ac.currentTime+at;o.type=t;o.frequency.value=f;g.gain.setValueAtTime(.12,n);g.gain.exponentialRampToValueAtTime(.001,n+d);o.connect(g).connect(ac.destination);o.start(n);o.stop(n+d)}catch{}});
 // Sons synthétisés (aucun fichier externe) : dé en plastique, capture « miam ! » et sortie de pion « pop ! »
-let noiseBuf;const noiseSrc=()=>{if(!noiseBuf){noiseBuf=ac.createBuffer(1,ac.sampleRate*.12,ac.sampleRate);const d=noiseBuf.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=(Math.random()*2-1)*(1-i/d.length)}const src=ac.createBufferSource();src.buffer=noiseBuf;return src};
+const noiseSrc=()=>{if(!noiseBuf){noiseBuf=ac.createBuffer(1,ac.sampleRate*.12,ac.sampleRate);const d=noiseBuf.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=(Math.random()*2-1)*(1-i/d.length)}const src=ac.createBufferSource();src.buffer=noiseBuf;return src};
 const clack=(vol=.18,at=0,freq=2100)=>withAudio(()=>{try{const n=ac.currentTime+at,src=noiseSrc(),bp=ac.createBiquadFilter(),g=ac.createGain();bp.type='bandpass';bp.frequency.value=freq*(0.85+Math.random()*.3);bp.Q.value=7;g.gain.setValueAtTime(vol,n);g.gain.exponentialRampToValueAtTime(.001,n+.055);src.connect(bp).connect(g).connect(ac.destination);src.start(n);src.stop(n+.07);
  const o=ac.createOscillator(),og=ac.createGain();o.type='triangle';o.frequency.setValueAtTime(240+Math.random()*80,n);o.frequency.exponentialRampToValueAtTime(95,n+.045);og.gain.setValueAtTime(vol*.5,n);og.gain.exponentialRampToValueAtTime(.001,n+.05);o.connect(og).connect(ac.destination);o.start(n);o.stop(n+.055)}catch{}});
 const chomp=()=>withAudio(()=>{try{const bite=at=>{const n=ac.currentTime+at,src=noiseSrc(),lp=ac.createBiquadFilter(),g=ac.createGain();lp.type='lowpass';lp.frequency.setValueAtTime(2600,n);lp.frequency.exponentialRampToValueAtTime(500,n+.09);g.gain.setValueAtTime(.32,n);g.gain.exponentialRampToValueAtTime(.001,n+.1);src.connect(lp).connect(g).connect(ac.destination);src.start(n);src.stop(n+.11);
@@ -417,7 +446,7 @@ const endDrag=e=>{if(!drag||e.pointerId!==drag.id)return;const d=drag;drag=null;
 $('stage').addEventListener('pointerup',endDrag);
 $('stage').addEventListener('pointercancel',endDrag);
 const prefs=()=>{store('envol-pref',pref);$('snd').textContent=pref.sound?'Son activé':'Son coupé';$('snd').setAttribute('aria-pressed',pref.sound);};
-$('snd').onclick=()=>{pref.sound=!pref.sound;prefs();if(pref.sound){ensureAudio(true);tone(880,.08,'triangle',.02)}};
+$('snd').onclick=()=>{pref.sound=!pref.sound;prefs();if(pref.sound){ensureAudio(true,true);tone(880,.08,'triangle',.02)}};
 const buildRows=vals=>{$('rows').innerHTML=NAME.map((n,p)=>`<div class="row"><span style="--c:${COL[p]}"><span class="ric">${pawn(p,1)}</span><label for="k${p}">${n}</label></span><select id="k${p}"><option value="1">Joueur</option><option value="3">Ordinateur facile</option><option value="4">Ordinateur moyen</option><option value="2">Ordinateur difficile</option><option value="0">Absent</option></select></div>`).join('');
  if(vals)vals.forEach((v,p)=>$('k'+p).value=v)};
 buildRows();
