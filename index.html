@@ -98,7 +98,7 @@ const rot=([x,y],n)=>{while(n--)[x,y]=[14-y,x];return[x,y]};
 const TRACK=[0,1,2,3].flatMap(n=>Q.map(c=>rot(c,n)));
 const NEST=[[1.6,1.6],[3.4,1.6],[3.4,3.4],[1.6,3.4]];
 const SAFE=a=>a%13===0; // cases colorées de la piste (départ de chaque couleur : 0,13,26,39) : protégées, aucune capture
-const SLOT=[1,0,3,2],OWNER=[1,0,3,2]; // côtés échangés : Rouge en haut à droite, Vert en haut à gauche, Jaune en bas à gauche, Bleu en bas à droite (ordre des tours inchangé ; positions relatives, partie sauvegardée conservée)
+const SLOT=[1,0,3,2],OWNER=[1,0,3,2]; // côtés échangés : Rouge en haut à droite, Vert en haut à gauche, Jaune en bas à gauche, Bleu en bas à droite (positions relatives, partie sauvegardée conservée)
 const abs=(p,r)=>(r+13*SLOT[p])%52;
 // position : -1 maison, 0-52 piste (52 = retour sur sa case de départ, tour complet), 53-57 couloir, 58 arrivée
 const cell=(p,k,r)=>{if(r<0){const o=[[0,0],[9,0],[9,9],[0,9]][SLOT[p]];return[NEST[k][0]+o[0],NEST[k][1]+o[1]]}
@@ -121,6 +121,8 @@ const brain=(kind,pos,p,v)=>{if(kind===3){const o=legal(pos,p,v);return o[Math.r
 const rnd=()=>{const b=new Uint8Array(1);do crypto.getRandomValues(b);while(b[0]>251);return b[0]%6+1};
 /*end*/
 const $=i=>document.getElementById(i),NAME=['Rouge','Vert','Jaune','Bleu'],COL=['#e63946','#27ae60','#f4b942','#2f80ed'],DEEP=['#a4133c','#177245','#c98a00','#1b4f9c'];
+const ORDER=[1,0,3,2]; // tours dans le sens horaire selon les côtés actuels : Vert -> Rouge -> Bleu -> Jaune -> Vert…
+const starter=kind=>{const a=ORDER.filter(p=>kind[p]);return a[Math.random()*a.length|0]}; // couleur active au hasard pour commencer chaque nouvelle partie
 const SPD=[{die:150,step:33,bot:650,skip:140,botStep:106,botPick:550,botSkip:750,botAfter:450,botCapture:800}]; // dé à vitesse maximale ; rythme de l'ordinateur plus lent et lisible
 const KIND=['Absent','Joueur','Difficile','Facile','Moyen'],bot=p=>G.kind[p]>1;
 const calm=matchMedia('(prefers-reduced-motion: reduce)');
@@ -342,7 +344,7 @@ const mini=(n,p=0)=>n?`<svg viewBox="0 0 62 62" role="img" aria-label="dernier d
 
 const turn=()=>{phase='roll';opts=[];store('envol-game',G);hud();place();park(G.turn);
  if(bot(G.turn)){say(NAME[G.turn]+' joue');later(()=>roll(),SPD[pref.speed].bot)}else say(NAME[G.turn]+', lancez le dé')};
-const next=()=>{do G.turn=(G.turn+1)%4;while(!G.kind[G.turn]||G.rank.includes(G.turn));turn()};
+const next=()=>{let i=ORDER.indexOf(G.turn);do{i=(i+1)%4;G.turn=ORDER[i]}while(!G.kind[G.turn]||G.rank.includes(G.turn));turn()}; // sens horaire, en sautant absents et déjà classés
 // Le résultat est tiré dès le contact du doigt ; l'animation ne fait que l'habiller.
 const roll=(vx,vy,swipe)=>{if(phase!=='roll')return;phase='rolling';val=rnd();$('board').classList.remove('ready');clack(.16,0,2400);clack(.11,.045,2000);
  if(calm.matches){shownFace=val;dieRx=dieRy=dieZ=0;DIE.style.transform=cube(val);showDie();return rolled()}
@@ -378,12 +380,12 @@ const move=k=>{phase='move';const p=G.turn,from=G.pos[p][k],start=spot(p,k),S=SP
   res.again?turn():next()};
   if(cap)later(go,bot(p)?S.botCapture+750:850);else if(bot(p))later(go,S.botAfter);else go()},ms)};
 const finish=left=>{phase='over';G.rank.push(...left);store('envol-game',null);hud();place();say('Partie terminée');$('endt').textContent=NAME[G.rank[0]]+' gagne la partie';$('rank').innerHTML=G.rank.map(p=>`<li>${NAME[p]}</li>`).join('');$('end').showModal()};
-const begin=(kind,old)=>{gen++;frozen=null;seen=[];store('envol-kind',kind);G=old||{v:2,kind,pos:[0,1,2,3].map(()=>[-1,-1,-1,-1]),turn:kind.findIndex(k=>k===1),rank:[],top:[-1,-1,-1,-1],arr:[0,1,2,3].map(()=>[0,0,0,0]),seq:0};if(G.v!==2){G.pos=G.pos.map(b=>b.map(r=>r>=51?r+2:r));G.v=2}
+const begin=(kind,old)=>{gen++;frozen=null;seen=[];store('envol-kind',kind);G=old||{v:2,kind,pos:[0,1,2,3].map(()=>[-1,-1,-1,-1]),turn:starter(kind),rank:[],top:[-1,-1,-1,-1],arr:[0,1,2,3].map(()=>[0,0,0,0]),seq:0};if(G.v!==2){G.pos=G.pos.map(b=>b.map(r=>r>=51?r+2:r));G.v=2}
  if(!Array.isArray(G.top)||G.top.length!==4)G.top=[-1,-1,-1,-1];G.top=G.top.map(v=>Number.isInteger(v)&&v>=-1&&v<4?v:-1);
  if(!Array.isArray(G.arr)||G.arr.length!==4||G.arr.some(b=>!Array.isArray(b)||b.length!==4))G.arr=[0,1,2,3].map(()=>[0,0,0,0]);
  G.arr=G.arr.map(b=>b.map(v=>Number.isInteger(v)&&v>0?v:0));
  if(!Number.isInteger(G.seq)||G.seq<0)G.seq=Math.max(0,...G.arr.flat());
- if(G.turn<0)G.turn=G.kind.findIndex(k=>k);T.flat().forEach(e=>{e.getAnimations().forEach(a=>a.cancel());delete e.dataset.face});turn()};
+ if(!Number.isInteger(G.turn)||G.turn<0||G.turn>3||!G.kind[G.turn])G.turn=ORDER.find(p=>G.kind[p]);T.flat().forEach(e=>{e.getAnimations().forEach(a=>a.cancel());delete e.dataset.face});turn()};
 
 $('roll').onclick=e=>{if(e.detail===0&&!bot(G.turn))roll()};
 addEventListener('keydown',e=>{if(e.code==='Space'&&!e.repeat&&!e.target.closest('button,select,dialog')&&!document.querySelector('dialog[open]')&&!bot(G.turn)){e.preventDefault();roll()}});
