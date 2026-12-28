@@ -1,7 +1,7 @@
 <!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>Cycla</title>
 <meta name="application-name" content="Cycla"><meta name="apple-mobile-web-app-title" content="Cycla"><link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20viewBox%3D%220%200%2064%2064%22%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%3E%3Crect%20x%3D%223%22%20y%3D%223%22%20width%3D%2258%22%20height%3D%2258%22%20rx%3D%2215%22%20fill%3D%22%23fff6e2%22%2F%3E%3Ccircle%20cx%3D%2220%22%20cy%3D%2220%22%20r%3D%227%22%20fill%3D%22%23e63946%22%2F%3E%3Ccircle%20cx%3D%2244%22%20cy%3D%2220%22%20r%3D%227%22%20fill%3D%22%2327ae60%22%2F%3E%3Ccircle%20cx%3D%2220%22%20cy%3D%2244%22%20r%3D%227%22%20fill%3D%22%23f4b942%22%2F%3E%3Ccircle%20cx%3D%2244%22%20cy%3D%2244%22%20r%3D%227%22%20fill%3D%22%232f80ed%22%2F%3E%3Cpath%20d%3D%22M24%2034q8%207%2016%200%22%20fill%3D%22none%22%20stroke%3D%22%231d2b3a%22%20stroke-width%3D%224%22%20stroke-linecap%3D%22round%22%2F%3E%3C%2Fsvg%3E"><link rel="apple-touch-icon" sizes="180x180" href="/cycla/cycla-icon.png"><link rel="apple-touch-icon-precomposed" sizes="180x180" href="/cycla/cycla-icon.png"><link rel="icon" type="image/png" sizes="180x180" href="/cycla/cycla-icon.png"><link rel="manifest" href="/cycla/manifest.webmanifest">
-<meta name="claude:search" content="Cycla, a playable ludo board game in French for two to four players. Each colour is a person on the shared screen or a computer player with three difficulty levels. Smiling pawns in red, green, yellow and blue race around a cross-shaped board. Two game modes chosen before a new game: Standard (standard rules) and Capture (captures are mandatory). Swipe the die fast across the board; it stays where it lands. Also called parchis, pachisi, petits chevaux, dice race game.">
+<meta name="claude:search" content="Cycla, a playable ludo board game in French for two to four players. Each colour is a person on the shared screen or a computer player with three difficulty levels. Smiling pawns race around a cross-shaped board; each player picks a smiley and one of twelve distinct colours (red, green, yellow and blue by default). Two game modes chosen before a new game: Standard (standard rules) and Capture (captures are mandatory). Swipe the die fast across the board; it stays where it lands. Also called parchis, pachisi, petits chevaux, dice race game.">
 <meta name="claude:viewport-fit-sides" content="cover">
 <meta name="theme-color" content="#143f5e"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style>
@@ -44,7 +44,16 @@ button.pl{text-align:left;cursor:pointer}button.pl:active{transform:scale(.98)}
 .faces button{min-height:46px;border-radius:12px;background:#fff;border:2px solid #e3d5b8;padding:2px;display:grid;place-items:center}
 .faces button svg{width:38px;height:38px}
 .faces [aria-pressed=true]{border-color:var(--dark);background:#ffe9a8;box-shadow:0 0 0 2px #f4b942 inset}
-#facegrid{grid-template-columns:repeat(6,minmax(0,1fr))}#facegrid button{min-height:54px}#facegrid button svg{width:44px;height:44px}
+#facegrid{grid-template-columns:repeat(6,minmax(0,1fr));margin-bottom:4px}#facegrid button{min-height:54px}#facegrid button svg{width:44px;height:44px}
+#faces .tlabel{margin:8px 0 6px}
+.colors{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin:0 0 4px}
+.colors button{min-height:58px;border-radius:12px;background:#fff;border:2px solid #e3d5b8;padding:4px 2px 3px;display:grid;justify-items:center;align-content:center;gap:1px;position:relative;color:var(--dark)}
+.colors button svg{width:34px;height:34px}
+.colors button span{font-size:11.5px;line-height:1.1;font-weight:600}
+.colors [aria-pressed=true]{border-color:var(--dark);background:#ffe9a8;box-shadow:0 0 0 2px #f4b942 inset}
+.colors [aria-pressed=true]::before{content:"\2713";position:absolute;top:2px;right:6px;font-size:13px;font-weight:800}
+.colors button:disabled{opacity:.38;cursor:not-allowed}
+.colors button.taken::after{content:"";position:absolute;left:12%;right:12%;top:50%;height:3px;border-radius:2px;background:var(--dark);transform:rotate(-18deg);opacity:.75}
 #stage{container-type:size;position:relative;display:grid;place-items:center;min-height:0}
 #table{--mh:clamp(76px,15cqh,96px);position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);--bw:min(calc(100cqw - 16px),calc(100cqh - var(--mh)*2));width:calc(var(--bw) + 16px);height:calc(var(--bw) + var(--mh)*2);border-radius:22px;border:2px solid var(--table-edge);background:radial-gradient(circle at 50% 38%,var(--table1),var(--table2) 72%);box-shadow:inset 0 0 0 5px var(--table-inset),inset 0 10px 24px #ffffff14,inset 0 -14px 28px #00000038,0 10px 24px #00000030}
 #board{--mh:clamp(76px,15cqh,96px);position:relative;width:min(calc(100cqw - 16px),calc(100cqh - var(--mh)*2));aspect-ratio:1;touch-action:none}
@@ -134,7 +143,7 @@ try{const pr=JSON.parse(localStorage.getItem('envol-pref'))||{};
 <p id="rules">Un 6 fait sortir un pion de sa maison et rejouer. Capturer un pion adverse fait aussi rejouer. Les cases colorées de la piste sont protégées : un pion qui s'y trouve ne peut pas être capturé. Partout ailleurs sur la piste, on peut se faire capturer. <span id="moderule">En mode Standard, capturer reste un choix : vous pouvez jouer un autre pion.</span></p>
 <p id="err" role="alert"></p><div class="acts"><button class="btn" id="cancel">Fermer</button><button class="btn" id="swap">Garder la partie</button><button class="btn go" id="start">Nouvelle partie</button></div></dialog>
 <dialog id="themes"><h2>Thèmes</h2><p class="tlabel">Arrière-plan</p><div class="tgrid" id="themegrid"></div><p class="tlabel">Plateau</p><div class="tgrid" id="boardgrid"></div><div class="acts"><button class="btn" id="themeclose">Fermer</button></div></dialog>
-<dialog id="faces"><h2 id="facet"></h2><div class="faces" id="facegrid"></div><div class="acts"><button class="btn" id="faceclose">Fermer</button></div></dialog>
+<dialog id="faces"><h2 id="facet"></h2><div class="faces" id="facegrid"></div><p class="tlabel" id="colorlabel">Couleur</p><div class="colors" id="colorgrid" role="group" aria-labelledby="colorlabel"></div><div class="acts"><button class="btn" id="faceclose">Fermer</button></div></dialog>
 <dialog id="end"><h2 id="endt"></h2><ol id="rank"></ol><div class="acts"><button class="btn go" id="again">Rejouer</button></div></dialog>
 <script>
 {
@@ -170,16 +179,32 @@ const greedy=(pos,p,v,mode)=>{let best=-1,top=-1e9;for(const k of moves(pos,p,v,
 const brain=(kind,pos,p,v,mode)=>{if(kind===3){const o=moves(pos,p,v,mode);return o[Math.random()*o.length|0]}return kind===4?greedy(pos,p,v,mode):think(pos,p,v,mode)};
 const rnd=()=>{const b=new Uint8Array(1);do crypto.getRandomValues(b);while(b[0]>251);return b[0]%6+1};
 /*end*/
-const $=i=>document.getElementById(i),NAME=['Rouge','Vert','Jaune','Bleu'],COL=['#e63946','#27ae60','#f4b942','#2f80ed'],DEEP=['#a4133c','#177245','#c98a00','#1b4f9c'];
+const $=i=>document.getElementById(i);
+// Douze couleurs distinctes au choix pour chaque joueur ; par défaut, la disposition
+// d'origine : Vert en haut à gauche, Rouge en haut à droite, Bleu en bas à droite,
+// Jaune en bas à gauche, avec leurs teintes actuelles.
+const PALETTE=[
+ {name:'Rouge',c:'#e63946',d:'#a4133c'},{name:'Orange',c:'#f97316',d:'#c2410c'},
+ {name:'Jaune',c:'#f4b942',d:'#c98a00'},{name:'Citron',c:'#84cc16',d:'#4d7c0f'},
+ {name:'Vert',c:'#27ae60',d:'#177245'},{name:'Turquoise',c:'#0fb5ae',d:'#087f78'},
+ {name:'Bleu',c:'#2f80ed',d:'#1b4f9c'},{name:'Indigo',c:'#4f46e5',d:'#3730a3'},
+ {name:'Violet',c:'#9333ea',d:'#6b21a8'},{name:'Rose',c:'#ec4899',d:'#be185d'},
+ {name:'Marron',c:'#9a5b2e',d:'#6f3f1d'},{name:'Gris',c:'#64748b',d:'#3f4c5c'}];
+const DEFAULT_COLORS=[0,4,2,6]; // Rouge, Vert, Jaune, Bleu (ordre des emplacements)
+const palOf=p=>PALETTE[pref.colors[p]],colOf=p=>palOf(p).c,deepOf=p=>palOf(p).d,nameOf=p=>palOf(p).name;
 const ORDER=[1,0,3,2]; // tours dans le sens horaire selon les côtés actuels : Vert -> Rouge -> Bleu -> Jaune -> Vert…
 const starter=kind=>{const a=ORDER.filter(p=>kind[p]);return a[Math.random()*a.length|0]}; // couleur active au hasard pour commencer chaque nouvelle partie
 const SPD=[{die:150,step:33,bot:650,skip:140,botStep:106,botPick:550,botSkip:750,botAfter:450,botCapture:800}]; // dé à vitesse maximale ; rythme de l'ordinateur plus lent et lisible
 const KIND=['Absent','Joueur','Difficile','Facile','Moyen'],bot=p=>G.kind[p]>1;
 const calm=matchMedia('(prefers-reduced-motion: reduce)');
 const store=(k,v)=>{try{if(v===undefined)return JSON.parse(localStorage.getItem(k));localStorage.setItem(k,JSON.stringify(v))}catch{return null}};
-const pref={sound:true,faces:[0,1,2,3],...store('envol-pref'),speed:0};
+const pref={sound:true,faces:[0,1,2,3],colors:[...DEFAULT_COLORS],...store('envol-pref'),speed:0};
 pref.faces=[0,1,2,3].map((d,i)=>Number.isInteger(pref.faces?.[i])&&pref.faces[i]>=0&&pref.faces[i]<12?pref.faces[i]:d);
 if(pref.faceV!==2){pref.faces=pref.faces.map(f=>f===10?11:f);pref.faceV=2} // ancien « Sans visage » (10) devient 11
+pref.colors=[0,1,2,3].map((p,i)=>Number.isInteger(pref.colors?.[i])&&pref.colors[i]>=0&&pref.colors[i]<PALETTE.length?pref.colors[i]:DEFAULT_COLORS[p]);
+// Une couleur par joueur, jamais deux fois la même : en cas de doublon enregistré,
+// l'emplacement retombe sur sa couleur d'origine si elle est libre, sinon la première libre.
+{const used=new Set();pref.colors=pref.colors.map((c,p)=>{if(used.has(c))c=used.has(DEFAULT_COLORS[p])?PALETTE.findIndex((_,i)=>!used.has(i)):DEFAULT_COLORS[p];used.add(c);return c})}
 pref.sound=pref.sound!==false; // son activé par défaut
 if(!['ocean','nuit','sable','lavande','foret','crepuscule','clair','aube'].includes(pref.theme))pref.theme='ocean';
 if(!['classique','bois','marbre','pastel','nuit','neon','ardoise','bambou'].includes(pref.board))pref.board='classique';
@@ -200,7 +225,7 @@ const SMILE=[
 `<path d="M14.5 22q4 3 8 0M25.5 22q4 3 8 0" fill="none" stroke="#1d2b3a" stroke-width="2.8" stroke-linecap="round"/><circle cx="24" cy="30.5" r="2.6" fill="none" stroke="#1d2b3a" stroke-width="2.4"/><text x="33" y="15" font-size="10" font-weight="700" fill="#1d2b3a">z</text><text x="37.5" y="10" font-size="7" font-weight="700" fill="#1d2b3a">z</text>`,
 `<path d="M24 1.5L16.5 13.5h15Z" fill="#7b2d8b"/><path d="M20.8 7.5h6.4M18.6 11h10.8" stroke="#f4b942" stroke-width="2.2" stroke-linecap="round"/><circle cx="24" cy="2.2" r="2.6" fill="#f4b942"/><circle cx="18.5" cy="22.5" r="2.5" fill="#1d2b3a"/><circle cx="29.5" cy="22.5" r="2.5" fill="#1d2b3a"/><path d="M16.5 27q7.5 6.5 15 0q-1 7-7.5 7t-7.5-7Z" fill="#1d2b3a"/><ellipse cx="24" cy="32.8" rx="3.8" ry="2" fill="#ff6b8a"/>`,`<path d="M14 16.5q4.5-3 9 0M25 16.5q4.5-3 9 0" fill="none" stroke="#1d2b3a" stroke-width="2.4" stroke-linecap="round"/><circle cx="18.5" cy="22.5" r="3.6" fill="#fff"/><circle cx="29.5" cy="22.5" r="3.6" fill="#fff"/><circle cx="18.5" cy="22.5" r="1.7" fill="#1d2b3a"/><circle cx="29.5" cy="22.5" r="1.7" fill="#1d2b3a"/><ellipse cx="24" cy="32" rx="3.2" ry="4" fill="#1d2b3a"/><ellipse cx="24" cy="33.6" rx="1.8" ry="1.7" fill="#ff6b8a"/>`,``]; // dernier choix : sans visage, juste le rond de couleur
 const FACE_NAME=['Déterminé','Clin d’œil','Rire','Cool','Yeux étoiles','Yeux cœurs','Étourdi','Fâché','Endormi','Fête','Étonné','Sans visage'];
-const pawn=(p,m,f=faceOf(p),n=0)=>`<svg viewBox="0 0 48 48" aria-hidden="true">${m?'':'<circle class="ring" cx="24" cy="24" r="23" fill="none" stroke="#1d2b3a" stroke-width="1.8" stroke-dasharray="5 4" opacity=".75"/><ellipse cx="24" cy="43" rx="12" ry="3" fill="#1d2b3a" opacity=".28"/>'}<circle class="body" cx="24" cy="24" r="16.5" fill="${COL[p]}" stroke="#fff" stroke-width="3"/>${f===11&&n<=1?'':'<ellipse cx="18" cy="15.5" rx="5" ry="3" fill="#fff" opacity=".35" transform="rotate(-25 18 15.5)"/>'}${n>1?`<text x="24" y="32.5" text-anchor="middle" font-size="23" font-weight="800" fill="#fff" stroke="#1d2b3a" stroke-width="1.1" paint-order="stroke">${n}</text>`:f===11?'':`<circle cx="14.8" cy="27.5" r="2.8" fill="#ff8fa3" opacity=".65"/><circle cx="33.2" cy="27.5" r="2.8" fill="#ff8fa3" opacity=".65"/>${SMILE[f]}`}</svg>`;
+const pawn=(p,m,f=faceOf(p),n=0,ci=pref.colors[p])=>`<svg viewBox="0 0 48 48" aria-hidden="true">${m?'':'<circle class="ring" cx="24" cy="24" r="23" fill="none" stroke="#1d2b3a" stroke-width="1.8" stroke-dasharray="5 4" opacity=".75"/><ellipse cx="24" cy="43" rx="12" ry="3" fill="#1d2b3a" opacity=".28"/>'}<circle class="body" cx="24" cy="24" r="16.5" fill="${PALETTE[ci].c}" stroke="#fff" stroke-width="3"/>${f===11&&n<=1?'':'<ellipse cx="18" cy="15.5" rx="5" ry="3" fill="#fff" opacity=".35" transform="rotate(-25 18 15.5)"/>'}${n>1?`<text x="24" y="32.5" text-anchor="middle" font-size="23" font-weight="800" fill="#fff" stroke="#1d2b3a" stroke-width="1.1" paint-order="stroke">${n}</text>`:f===11?'':`<circle cx="14.8" cy="27.5" r="2.8" fill="#ff8fa3" opacity=".65"/><circle cx="33.2" cy="27.5" r="2.8" fill="#ff8fa3" opacity=".65"/>${SMILE[f]}`}</svg>`;
 const pips={1:[4],2:[2,6],3:[2,4,6],4:[0,2,6,8],5:[0,2,4,6,8],6:[0,2,3,5,6,8]};
 const FACE={1:[0,0],6:[0,180],2:[0,90],5:[0,-90],3:[90,0],4:[-90,0]};
 $('die').innerHTML=[1,2,3,4,5,6].map(n=>`<svg viewBox="0 0 62 62" style="transform:rotateX(${FACE[n][0]}deg) rotateY(${FACE[n][1]}deg) translateZ(calc(var(--s)*.389))"><rect width="62" height="62" rx="4" fill="#d9c69c"/><rect x="2" y="2" width="58" height="58" rx="11" fill="#fffaf0"/>${pips[n].map(i=>`<circle cx="${15+i%3*16}" cy="${15+(i/3|0)*16}" r="${n===1?8:5.6}"/>`).join('')}</svg>`).join('');
@@ -208,33 +233,33 @@ $('die').innerHTML=[1,2,3,4,5,6].map(n=>`<svg viewBox="0 0 62 62" style="transfo
 // Styles de plateau : « classique » reproduit exactement le plateau d'origine ; les autres
 // changent surface, cases et bordures en gardant les quatre couleurs bien identifiables.
 const BOARDS={
- classique:{name:'Classique',bg:['#fff6e2','#fff6e2'],inner:'#fff6e2',tile:'#eedfbd',line:'none',lw:0,pc:COL,deep:DEEP,tex:''},
- bois:{name:'Bois clair',bg:['#eccd9f','#dcb27e'],inner:'#f4e3c5',tile:'#f1dab4',line:'#c49a68',lw:.035,pc:['#d94f4f','#3a9e63','#e0a93e','#3f7fc4'],deep:['#a83a3a','#2b7a4b','#b57f24','#2f639c'],
+ classique:{name:'Classique',bg:['#fff6e2','#fff6e2'],inner:'#fff6e2',tile:'#eedfbd',line:'none',lw:0,tex:''},
+ bois:{name:'Bois clair',bg:['#eccd9f','#dcb27e'],inner:'#f4e3c5',tile:'#f1dab4',line:'#c49a68',lw:.035,
   tex:'<g fill="none" stroke="#b98a52" stroke-width=".07" opacity=".28">'+[1.4,3.1,4.8,6.5,8.2,9.9,11.6,13.3].map(y=>`<path d="M0 ${y}Q3.7 ${y-.45} 7.5 ${y}T15 ${y}"/>`).join('')+'</g>'},
- marbre:{name:'Marbre doux',bg:['#f5f5f3','#e7eaec'],inner:'#fbfbf9',tile:'#eef0f1',line:'#cfd4d8',lw:.03,pc:['#d64550','#2f9e63','#e3a82b','#3578c8'],deep:['#a8323c','#22744a','#b57f1c','#285c9c'],
+ marbre:{name:'Marbre doux',bg:['#f5f5f3','#e7eaec'],inner:'#fbfbf9',tile:'#eef0f1',line:'#cfd4d8',lw:.03,
   tex:'<g fill="none" stroke="#9aa6ae" stroke-width=".05" opacity=".35"><path d="M-1 4Q4 2.5 7 5T16 3.5"/><path d="M-1 10.5Q5 12 8.5 9.5T16 11"/><path d="M3 -1Q4.5 5 2.5 9T4 16"/><path d="M11.5 -1Q10 4 12 8.5T10.5 16"/></g>'},
- pastel:{name:'Pastel',bg:['#fdf0e9','#fdeaf1'],inner:'#fffaf5',tile:'#f8e9dc',line:'#ecd9c8',lw:.03,pc:['#f2a0a0','#8fd0a8','#f6d36b','#93b8e8'],deep:['#c96a6a','#4f9e6e','#c79a2e','#5b84c4'],
+ pastel:{name:'Pastel',bg:['#fdf0e9','#fdeaf1'],inner:'#fffaf5',tile:'#f8e9dc',line:'#ecd9c8',lw:.03,
   tex:'<g opacity=".5"><circle cx="3" cy="3" r="3.4" fill="#fbd9d9"/><circle cx="12" cy="3" r="3.4" fill="#d3ecd9"/><circle cx="12" cy="12" r="3.4" fill="#d7e5fa"/><circle cx="3" cy="12" r="3.4" fill="#fbeec2"/></g>'},
- nuit:{name:'Nuit profonde',bg:['#1e2740','#141a2c'],inner:'#252f4a',tile:'#2b3654',line:'#3d4a6e',lw:.03,pc:['#ff5964','#2ecc71','#ffc94d','#4da3ff'],deep:['#c23a44','#1f9d57','#d19a1f','#2f74c4'],
+ nuit:{name:'Nuit profonde',bg:['#1e2740','#141a2c'],inner:'#252f4a',tile:'#2b3654',line:'#3d4a6e',lw:.03,
   tex:'<g fill="#dfe6ff">'+[[2.2,1.2],[6.8,.7],[12.6,1.5],[1,7.4],[13.9,6.9],[2.6,13.4],[7.6,14.2],[12.9,13.1],[5.2,5.4],[9.8,9.9],[.8,11.2],[14.1,10.6]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r=".09" opacity=".75"/>`).join('')+'</g>'},
- neon:{name:'Néon doux',bg:['#1a1233','#100a22'],inner:'#221847',tile:'#2c2057',line:'#4a3480',lw:.035,pc:['#ff3860','#00e676','#ffea3d','#00b0ff'],deep:['#ff7a99','#5cffb0','#fff38a','#63ccff'],
+ neon:{name:'Néon doux',bg:['#1a1233','#100a22'],inner:'#221847',tile:'#2c2057',line:'#4a3480',lw:.035,
   tex:'<g fill="none" stroke="#7b5cff" stroke-width=".04" opacity=".3">'+[3,6,9,12].map(v=>`<path d="M${v} 0V15M0 ${v}H15"/>`).join('')+'</g>'},
- ardoise:{name:'Ardoise douce',bg:['#4a5560','#39434c'],inner:'#57636e',tile:'#525e69',line:'#6b7885',lw:.03,pc:['#ff6b6b','#3ddc84','#ffd34d','#4da3ff'],deep:['#d64550','#27ae60','#e0a93e','#2f80ed'],
+ ardoise:{name:'Ardoise douce',bg:['#4a5560','#39434c'],inner:'#57636e',tile:'#525e69',line:'#6b7885',lw:.03,
   tex:'<g fill="none" stroke="#ffffff" stroke-width=".045" opacity=".14"><path d="M-1 5Q5 3.5 9 5.5T16 4.5"/><path d="M-1 11Q6 12.5 10 10.5T16 11.5"/><path d="M4 -1Q5 6 3.5 11T5 16"/></g>'},
- bambou:{name:'Bambou',bg:['#eef3df','#dde8c4'],inner:'#f8fbf0',tile:'#e6efcf',line:'#bccb96',lw:.03,pc:['#d94f4f','#2f9e63','#e0a93e','#3578c8'],deep:['#a83a3a','#22744a','#b57f24','#2f639c'],
+ bambou:{name:'Bambou',bg:['#eef3df','#dde8c4'],inner:'#f8fbf0',tile:'#e6efcf',line:'#bccb96',lw:.03,
   tex:'<g fill="none" stroke="#8fae5e" stroke-width=".06" opacity=".3">'+[2.5,7.5,12.5].map(x=>`<path d="M${x} 0V15"/><path d="M${x-1} 3.7h2M${x-1} 7.5h2M${x-1} 11.2h2"/>`).join('')+'</g>'}};
-const drawBoard=()=>{const B=BOARDS[pref.board],tile2=(x,y,f)=>`<rect x="${x+.05}" y="${y+.05}" width=".9" height=".9" rx=".22" fill="${f}"${B.lw?` stroke="${B.line}" stroke-width="${B.lw}"`:''}/>`;
+const drawBoard=()=>{const B=BOARDS[pref.board],pc=[0,1,2,3].map(colOf),deep=[0,1,2,3].map(deepOf),tile2=(x,y,f)=>`<rect x="${x+.05}" y="${y+.05}" width=".9" height=".9" rx=".22" fill="${f}"${B.lw?` stroke="${B.line}" stroke-width="${B.lw}"`:''}/>`;
  let s=`<svg viewBox="0 0 15 15" aria-hidden="true"><defs><linearGradient id="bgrad" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${B.bg[0]}"/><stop offset="1" stop-color="${B.bg[1]}"/></linearGradient></defs><rect width="15" height="15" fill="url(#bgrad)"/>${B.tex}`;
- [[0,0],[9,0],[9,9],[0,9]].forEach(([x,y],slot)=>{const p=OWNER[slot];s+=`<rect class="house" data-p="${p}" x="${x+.24}" y="${y+.24}" width="5.52" height="5.52" rx=".45" fill="${B.pc[p]}"${B.lw?` stroke="${B.deep[p]}" stroke-width="${B.lw*1.6}"`:''}/><rect x="${x+1.08}" y="${y+1.08}" width="3.84" height="3.84" rx=".75" fill="${B.inner}"/>`;
-  NEST.forEach(([nx,ny])=>s+=`<circle cx="${x+nx+.5}" cy="${y+ny+.5}" r=".56" fill="${B.pc[p]}" opacity=".28"/><circle cx="${x+nx+.5}" cy="${y+ny+.5}" r=".56" fill="none" stroke="${B.deep[p]}" stroke-width=".09"/>`)});
- TRACK.forEach(([x,y],i)=>{const st=i%13===0;s+=tile2(x,y,st?B.pc[OWNER[i/13]]:B.tile)});
- for(let p=0;p<4;p++)for(let r=53;r<58;r++){const[x,y]=cell(p,0,r);s+=tile2(x,y,B.pc[p])}
- ['6 6L6 9','6 6L9 6','9 6L9 9','6 9L9 9'].forEach((d,slot)=>s+=`<path d="M7.5 7.5L${d}Z" fill="${B.pc[OWNER[slot]]}"/>`);
+ [[0,0],[9,0],[9,9],[0,9]].forEach(([x,y],slot)=>{const p=OWNER[slot];s+=`<rect class="house" data-p="${p}" x="${x+.24}" y="${y+.24}" width="5.52" height="5.52" rx=".45" fill="${pc[p]}"${B.lw?` stroke="${deep[p]}" stroke-width="${B.lw*1.6}"`:''}/><rect x="${x+1.08}" y="${y+1.08}" width="3.84" height="3.84" rx=".75" fill="${B.inner}"/>`;
+  NEST.forEach(([nx,ny])=>s+=`<circle cx="${x+nx+.5}" cy="${y+ny+.5}" r=".56" fill="${pc[p]}" opacity=".28"/><circle cx="${x+nx+.5}" cy="${y+ny+.5}" r=".56" fill="none" stroke="${deep[p]}" stroke-width=".09"/>`)});
+ TRACK.forEach(([x,y],i)=>{const st=i%13===0;s+=tile2(x,y,st?pc[OWNER[i/13]]:B.tile)});
+ for(let p=0;p<4;p++)for(let r=53;r<58;r++){const[x,y]=cell(p,0,r);s+=tile2(x,y,pc[p])}
+ ['6 6L6 9','6 6L9 6','9 6L9 9','6 9L9 9'].forEach((d,slot)=>s+=`<path d="M7.5 7.5L${d}Z" fill="${pc[OWNER[slot]]}"/>`);
  s+=`<circle cx="7.5" cy="7.5" r=".5" fill="${B.inner}"/></svg>`;
  const old=$('board').querySelector(':scope>svg');if(old)old.remove();
  $('board').insertAdjacentHTML('afterbegin',s);document.documentElement.dataset.board=pref.board};
 drawBoard();
-const T=[0,1,2,3].map(p=>[0,1,2,3].map(k=>{const b=document.createElement('button');b.className='pawn';b.innerHTML=pawn(p);b.tabIndex=-1;b.setAttribute('aria-label',NAME[p]+' '+(k+1));b.onclick=e=>{if(e.detail===0&&phase==='pick'&&p===G.turn&&opts.includes(k))pickPawn(k)};$('board').append(b);return b}));
+const T=[0,1,2,3].map(p=>[0,1,2,3].map(k=>{const b=document.createElement('button');b.className='pawn';b.innerHTML=pawn(p);b.tabIndex=-1;b.setAttribute('aria-label',nameOf(p)+' '+(k+1));b.onclick=e=>{if(e.detail===0&&phase==='pick'&&p===G.turn&&opts.includes(k))pickPawn(k)};$('board').append(b);return b}));
 
 // Audio iOS : le contexte est créé/débloqué DANS un geste (jamais au chargement, sinon il reste
 // suspendu), avec un buffer silencieux, et la session « playback » pour ignorer l'interrupteur silencieux.
@@ -359,17 +384,17 @@ const tf=([x,y,s])=>`translate(${x*100}%,${y*100}%) scale(${s})`;
 const place=()=>{const info=frozen||safeInfo();
  T.forEach((b,p)=>b.forEach((el,k)=>{const e=info.get(p*4+k),n=e&&e.show?e.count:0;
   el.hidden=!G.kind[p]||!!(e&&!e.show);el.classList.toggle('out',G.pos[p][k]>=0);
-  const face=n>1?'n'+n:'f'+faceOf(p);
+  const face=(n>1?'n'+n:'f'+faceOf(p))+'c'+pref.colors[p];
   if(el.dataset.face!==face){el.dataset.face=face;el.innerHTML=pawn(p,0,faceOf(p),n);
-   el.setAttribute('aria-label',n>1?NAME[p]+' : '+n+' pions':NAME[p]+' '+(k+1))}
+   el.setAttribute('aria-label',n>1?nameOf(p)+' : '+n+' pions':nameOf(p)+' '+(k+1))}
   const s=spot(p,k);el.style.transform=tf(s);el.style.zIndex=Math.round(s[1]*10)+10;
-  const c=phase==='pick'&&p===G.turn&&opts.includes(k);el.classList.toggle('can',c);el.tabIndex=c&&!el.hidden?0:-1;if(n>1)el.setAttribute('aria-label',NAME[p]+' : '+n+' pions'+(c?', choisir lequel déplacer':''))}))};
+  const c=phase==='pick'&&p===G.turn&&opts.includes(k);el.classList.toggle('can',c);el.tabIndex=c&&!el.hidden?0:-1;if(n>1)el.setAttribute('aria-label',nameOf(p)+' : '+n+' pions'+(c?', choisir lequel déplacer':''))}))};
 const say=t=>$('msg').textContent=t;
 const prog=p=>Math.round(G.pos[p].reduce((a,r)=>a+(r<0?0:r+1),0)/236*100); // avancement global : maison 0, départ 1, arrivée 59, sur 4 pions
-const GLOW=[0,1,2,3].map(p=>{const[x,y]=[[0,0],[9,0],[9,9],[0,9]][SLOT[p]];const d=document.createElement('div');d.className='hglow';d.dataset.p=p;d.style.left=(x+.24)/15*100+'%';d.style.top=(y+.24)/15*100+'%';d.style.setProperty('--c',COL[p]);d.style.setProperty('--dc',DEEP[p]);$('board').append(d);return d});
-const hud=()=>{$('ms').textContent=(G.mode==='capture'?'Mode Capture — capture obligatoire · ':'Mode Standard · ')+'Balayez le dé du doigt pour le lancer';$('players').innerHTML=NAME.map((n,p)=>`<button type="button" class="pl ${G.kind[p]?p===G.turn?'on':'':'off'}" data-p="${p}" title="Choisir le smiley de ${n}" aria-label="Choisir le smiley de ${n}" style="--c:${COL[p]}"><b>${pawn(p,1)}${n}</b>${KIND[G.kind[p]]}<i>${G.kind[p]?G.pos[p].filter(r=>r===58).length+'/4 · '+prog(p)+' %'+mini(seen[p],p):''}</i></button>`).join('');
- const gt=phase==='over'?-1:G.turn;GLOW.forEach(el=>el.classList.toggle('on',+el.dataset.p===gt))
- for(const i of['tray','board'])$(i).style.setProperty('--c',COL[G.turn]);const dieEl=$('die');dieEl.style.setProperty('--pip',COL[G.turn]);dieEl.style.setProperty('--pip-edge',DEEP[G.turn]);
+const GLOW=[0,1,2,3].map(p=>{const[x,y]=[[0,0],[9,0],[9,9],[0,9]][SLOT[p]];const d=document.createElement('div');d.className='hglow';d.dataset.p=p;d.style.left=(x+.24)/15*100+'%';d.style.top=(y+.24)/15*100+'%';d.style.setProperty('--c',colOf(p));d.style.setProperty('--dc',deepOf(p));$('board').append(d);return d});
+const hud=()=>{$('ms').textContent=(G.mode==='capture'?'Mode Capture — capture obligatoire · ':'Mode Standard · ')+'Balayez le dé du doigt pour le lancer';$('players').innerHTML=[0,1,2,3].map(p=>{const n=nameOf(p);return `<button type="button" class="pl ${G.kind[p]?p===G.turn?'on':'':'off'}" data-p="${p}" title="Choisir le smiley et la couleur de ${n}" aria-label="Choisir le smiley et la couleur de ${n}" style="--c:${colOf(p)}"><b>${pawn(p,1)}${n}</b>${KIND[G.kind[p]]}<i>${G.kind[p]?G.pos[p].filter(r=>r===58).length+'/4 · '+prog(p)+' %'+mini(seen[p],p):''}</i></button>`}).join('');
+ const gt=phase==='over'?-1:G.turn;GLOW.forEach(el=>{const p=+el.dataset.p;el.style.setProperty('--c',colOf(p));el.style.setProperty('--dc',deepOf(p));el.classList.toggle('on',p===gt)})
+ for(const i of['tray','board'])$(i).style.setProperty('--c',colOf(G.turn));const dieEl=$('die');dieEl.style.setProperty('--pip',colOf(G.turn));dieEl.style.setProperty('--pip-edge',deepOf(G.turn));
  const r=phase==='roll'&&!bot(G.turn);$('board').classList.toggle('ready',r);$('stage').classList.toggle('ready',r);$('roll').tabIndex=r?0:-1};
 // Le dé reste où il s'est arrêté : on le balaye du doigt (direction + force du geste),
 // il roule sur tout le plateau et dans les marges du haut et du bas, rebondit sur les bords de la table et se pose sur un nombre au hasard.
@@ -443,7 +468,7 @@ const throwDie=(vx,vy,done,swipe)=>{still();const g=gen,B=bounds();let[x,y]=dieP
    LIFT.style.transform='';SHADE.style.transform='';DIE.style.transform=cube(val,dieRx,dieRy,0);showDie();
    clack(.3,0,1300);clack(.13,.055,1900);done&&done()}};
  dieRaf=requestAnimationFrame(step)};
-const mini=(n,p=0)=>n?`<svg viewBox="0 0 62 62" role="img" aria-label="dernier dé : ${n}"><rect width="62" height="62" rx="12" fill="#fffaf0" stroke="#1d2b3a" stroke-width="3"/>${pips[n].map(i=>`<circle cx="${15+i%3*16}" cy="${15+(i/3|0)*16}" r="7" fill="${COL[p]}" stroke="${DEEP[p]}" stroke-width="1.15"/>`).join('')}</svg>`:'';
+const mini=(n,p=0)=>n?`<svg viewBox="0 0 62 62" role="img" aria-label="dernier dé : ${n}"><rect width="62" height="62" rx="12" fill="#fffaf0" stroke="#1d2b3a" stroke-width="3"/>${pips[n].map(i=>`<circle cx="${15+i%3*16}" cy="${15+(i/3|0)*16}" r="7" fill="${colOf(p)}" stroke="${deepOf(p)}" stroke-width="1.15"/>`).join('')}</svg>`:'';
 
 // Pile de pions du même joueur sur une case, mais à des stades différents du parcours
 // (typiquement case de départ : nouveau pion à 0 et pion ayant bouclé le tour à 52,
@@ -467,7 +492,7 @@ const openChooser=group=>{const p=G.turn,byPos=new Map();
  group.forEach(k=>{const r=G.pos[p][k];if(!byPos.has(r))byPos.set(r,[]);byPos.get(r).push(k)});
  const entries=[...byPos.entries()].sort((a,b)=>a[0]-b[0]); // nouveau pion d'abord, fin de parcours ensuite
  if(entries.length<2){move(entries[0][1][0]);return}
- const c=$('chooser');c.style.setProperty('--c',COL[p]);
+ const c=$('chooser');c.style.setProperty('--c',colOf(p));
  c.innerHTML='<p>Quel pion déplacer ?</p>'+entries.map(([r,ks])=>{const[t,sub]=pawnLabel(r,target(r,val),ks.length);
   return `<button type="button" data-k="${ks[0]}"><b>${t}</b><span>${sub}</span></button>`}).join('')
   +'<button type="button" class="cancel" data-k="-1">Annuler</button>';
@@ -487,7 +512,7 @@ $('chooser').onclick=e=>{const b=e.target.closest('button[data-k]');if(!b)return
  if(k>=0&&phase==='pick'&&opts.includes(k))move(k);else if(phase==='pick')say(val+' : choisissez un pion')};
 
 const turn=()=>{closeChooser();phase='roll';opts=[];store('envol-game',G);hud();place();park(G.turn);
- if(bot(G.turn)){say(NAME[G.turn]+' joue');later(()=>roll(),SPD[pref.speed].bot)}else say(NAME[G.turn]+', lancez le dé')};
+ if(bot(G.turn)){say(nameOf(G.turn)+' joue');later(()=>roll(),SPD[pref.speed].bot)}else say(nameOf(G.turn)+', lancez le dé')};
 const next=()=>{let i=ORDER.indexOf(G.turn);do{i=(i+1)%4;G.turn=ORDER[i]}while(!G.kind[G.turn]||G.rank.includes(G.turn));turn()}; // sens horaire, en sautant absents et déjà classés
 // Le résultat est tiré dès le contact du doigt ; l'animation ne fait que l'habiller.
 const roll=(vx,vy,swipe)=>{if(phase!=='roll')return;phase='rolling';val=rnd();$('board').classList.remove('ready');clack(.16,0,2400);clack(.11,.045,2000);
@@ -497,7 +522,7 @@ const roll=(vx,vy,swipe)=>{if(phase!=='roll')return;phase='rolling';val=rnd();$(
 const rolled=()=>{const p=G.turn,S=SPD[pref.speed];seen[p]=val;hud();
  opts=moves(G.pos,p,val,G.mode);const forced=G.mode==='capture'&&opts.length<legal(G.pos,p,val).length;
  if(!opts.length){phase='wait';say(`${val} : aucun coup possible`);return later(val===6?turn:next,bot(p)?S.botSkip:S.skip)}
- if(bot(p)){phase='wait';say(`${NAME[p]} a fait ${val}`);const k=brain(G.kind[p],G.pos,p,val,G.mode);return later(()=>move(k),S.botPick)}
+ if(bot(p)){phase='wait';say(`${nameOf(p)} a fait ${val}`);const k=brain(G.kind[p],G.pos,p,val,G.mode);return later(()=>move(k),S.botPick)}
  if(new Set(opts.map(k=>G.pos[p][k])).size===1)return move(opts[0]);
  phase='pick';say(forced?`${val} : capture obligatoire, choisissez un pion`:`${val} : choisissez un pion`);place()};
 const move=k=>{closeChooser();phase='move';const p=G.turn,from=G.pos[p][k],start=spot(p,k),S=SPD[pref.speed];
@@ -509,7 +534,7 @@ const move=k=>{closeChooser();phase='move';const p=G.turn,from=G.pos[p][k],start
   if(rest.length)frozen.set(p*4+rest[0],{show:true,count:rest.length})} // ...affichent leur vrai nombre
  const path=[start];for(let r=from<0?0:from+1;r<=res.r;r++)path.push([...cell(p,k,r),1]);path[path.length-1]=spot(p,k);
  const stepMs=bot(p)?S.botStep:S.step,n=path.length-1,ms=calm.matches?0:Math.max(n*stepMs,bot(p)?260:S.step*2),el=T[p][k],hit=new Map(res.h.map(([q,j])=>[T[q][j],T[q][j].style.transform]));
- say(`${NAME[p]} avance de ${from<0?'sa maison':val}`.replace('avance de sa maison','quitte la maison'));
+ say(`${nameOf(p)} avance de ${from<0?'sa maison':val}`.replace('avance de sa maison','quitte la maison'));
  if(from<0)popOut(); // sortie de maison : humain et robots
  place();el.style.zIndex=400;
  if(ms){const f=[{transform:tf(path[0])}];for(let i=1;i<=n;i++){const a=path[i-1],b=path[i];f.push({transform:tf([(a[0]+b[0])/2,(a[1]+b[1])/2-.28,1.12])},{transform:tf(b)})}
@@ -523,7 +548,7 @@ const move=k=>{closeChooser();phase='move';const p=G.turn,from=G.pos[p][k],start
   const go=()=>{if(G.pos[p].every(r=>r===58)){if(!G.rank.length)applause();G.rank.push(p);const left=[0,1,2,3].filter(q=>G.kind[q]&&!G.rank.includes(q));if(left.length<2)return finish(left);return next()}
   res.again?turn():next()};
   if(cap)later(go,bot(p)?S.botCapture+750:850);else if(bot(p))later(go,S.botAfter);else go()},ms)};
-const finish=left=>{phase='over';G.rank.push(...left);store('envol-game',null);hud();place();say('Partie terminée');$('endt').textContent=NAME[G.rank[0]]+' gagne la partie';$('rank').innerHTML=G.rank.map(p=>`<li>${NAME[p]}</li>`).join('');$('end').showModal()};
+const finish=left=>{phase='over';G.rank.push(...left);store('envol-game',null);hud();place();say('Partie terminée');$('endt').textContent=nameOf(G.rank[0])+' gagne la partie';$('rank').innerHTML=G.rank.map(p=>`<li>${nameOf(p)}</li>`).join('');$('end').showModal()};
 const begin=(kind,old,mode)=>{gen++;frozen=null;seen=[];store('envol-kind',kind);G=old||{v:2,kind,mode:mode==='capture'?'capture':'standard',pos:[0,1,2,3].map(()=>[-1,-1,-1,-1]),turn:starter(kind),rank:[],top:[-1,-1,-1,-1],arr:[0,1,2,3].map(()=>[0,0,0,0]),seq:0};if(G.mode!=='capture')G.mode='standard'; // anciennes parties sauvegardées : mode Standard
  if(G.v!==2){G.pos=G.pos.map(b=>b.map(r=>r>=51?r+2:r));G.v=2}
  if(!Array.isArray(G.top)||G.top.length!==4)G.top=[-1,-1,-1,-1];G.top=G.top.map(v=>Number.isInteger(v)&&v>=-1&&v<4?v:-1);
@@ -569,26 +594,38 @@ const applyTheme=()=>{document.documentElement.dataset.theme=pref.theme;
  document.querySelectorAll('#themegrid button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.t===pref.theme));
  document.querySelectorAll('#boardgrid button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.b===pref.board))};
 $('themegrid').innerHTML=Object.entries(THEMES).map(([k,[n,sky,panel]])=>`<button type="button" data-t="${k}" aria-pressed="false"><span class="prev" style="background:linear-gradient(180deg,${sky} 0 66%,${panel} 66% 100%)"></span>${n}</button>`).join('');
-$('boardgrid').innerHTML=Object.entries(BOARDS).map(([k,B])=>`<button type="button" data-b="${k}" aria-pressed="false"><span class="prev board" style="background:linear-gradient(135deg,${B.bg[0]},${B.bg[1]})">${[1,0,2,3].map(p=>`<i style="background:${B.pc[p]}"></i>`).join('')}<b style="background:${B.inner}"></b></span>${B.name}</button>`).join('');
+const renderBoardGrid=()=>{$('boardgrid').innerHTML=Object.entries(BOARDS).map(([k,B])=>`<button type="button" data-b="${k}" aria-pressed="false"><span class="prev board" style="background:linear-gradient(135deg,${B.bg[0]},${B.bg[1]})">${[1,0,2,3].map(p=>`<i style="background:${colOf(p)}"></i>`).join('')}<b style="background:${B.inner}"></b></span>${B.name}</button>`).join('')};
+renderBoardGrid();
 $('themegrid').onclick=e=>{const b=e.target.closest('button[data-t]');if(b){pref.theme=b.dataset.t;applyTheme();prefs()}};
 $('boardgrid').onclick=e=>{const b=e.target.closest('button[data-b]');if(b){pref.board=b.dataset.b;drawBoard();applyTheme();prefs()}};
 $('themesbtn').onclick=()=>{closeChooser();$('themes').showModal()};
 $('themeclose').onclick=()=>$('themes').close();
 const prefs=()=>{store('envol-pref',pref);$('snd').textContent=pref.sound?'Son activé':'Son coupé';$('snd').setAttribute('aria-pressed',pref.sound);};
 $('snd').onclick=()=>{pref.sound=!pref.sound;prefs();if(pref.sound){ensureAudio(true,true);tone(880,.08,'triangle',.02)}};
-const buildRows=vals=>{$('rows').innerHTML=NAME.map((n,p)=>`<div class="row"><span style="--c:${COL[p]}"><span class="ric">${pawn(p,1)}</span><label for="k${p}">${n}</label></span><select id="k${p}"><option value="1">Joueur</option><option value="3">Ordinateur facile</option><option value="4">Ordinateur moyen</option><option value="2">Ordinateur difficile</option><option value="0">Absent</option></select></div>`).join('');
+const buildRows=vals=>{$('rows').innerHTML=[0,1,2,3].map(p=>`<div class="row"><span style="--c:${colOf(p)}"><span class="ric">${pawn(p,1)}</span><label for="k${p}">${nameOf(p)}</label></span><select id="k${p}"><option value="1">Joueur</option><option value="3">Ordinateur facile</option><option value="4">Ordinateur moyen</option><option value="2">Ordinateur difficile</option><option value="0">Absent</option></select></div>`).join('');
  if(vals)vals.forEach((v,p)=>$('k'+p).value=v)};
 buildRows();
 let facePlayer=0;
+const renderFaces=()=>{const p=facePlayer;$('facet').textContent='Smiley de '+nameOf(p);
+ $('facegrid').innerHTML=SMILE.map((_,i)=>`<button type="button" data-f="${i}" aria-pressed="${faceOf(p)===i}" aria-label="${FACE_NAME[i]}" title="${FACE_NAME[i]}">${pawn(p,1,i)}</button>`).join('')};
+// Couleurs déjà prises par un autre joueur : désactivées et barrées, jamais de doublon.
+const renderColors=()=>{const p=facePlayer;$('colorlabel').textContent='Couleur de '+nameOf(p);
+ $('colorgrid').innerHTML=PALETTE.map((c,i)=>{const taken=pref.colors.some((v,q)=>q!==p&&v===i);
+  return `<button type="button" data-c="${i}" class="${taken?'taken':''}" ${taken?'disabled':''} aria-pressed="${pref.colors[p]===i}" aria-label="${taken?c.name+' — déjà prise':c.name}" title="${taken?c.name+' — déjà prise':c.name}">${pawn(p,1,faceOf(p),0,i)}<span>${c.name}</span></button>`}).join('')};
 const refreshFaces=()=>{T.forEach(b=>b.forEach(el=>delete el.dataset.face));if(G)place();hud();
- document.querySelectorAll('#rows .row').forEach((r,p)=>r.querySelector('.ric').innerHTML=pawn(p,1));
- if($('faces').open)$('facegrid').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',faceOf(facePlayer)===+b.dataset.f))};
+ document.querySelectorAll('#rows .row').forEach((r,p)=>{r.querySelector('.ric').innerHTML=pawn(p,1);
+  r.querySelector('label').textContent=nameOf(p);r.firstElementChild.style.setProperty('--c',colOf(p))});
+ if($('faces').open){renderFaces();renderColors()}};
+// Application immédiate partout : plateau (maison, anneaux, départ, couloir, centre),
+// pions, halo, bandeau, dé et aperçus de plateau ; le choix est enregistré par emplacement.
+const refreshColors=()=>{drawBoard();renderBoardGrid();applyTheme();refreshFaces()};
 const setFace=(p,i)=>{pref.faces[p]=i;prefs();refreshFaces()};
-const openFaces=p=>{closeChooser();facePlayer=p;$('facet').textContent='Smiley de '+NAME[p];
- $('facegrid').innerHTML=SMILE.map((_,i)=>`<button type="button" data-f="${i}" aria-pressed="${faceOf(p)===i}" aria-label="${FACE_NAME[i]}" title="${FACE_NAME[i]}">${pawn(p,1,i)}</button>`).join('');
- $('faces').showModal()};
+const setColor=(p,i)=>{if(pref.colors.some((v,q)=>q!==p&&v===i))return;const old=nameOf(p);pref.colors[p]=i;prefs();refreshColors();
+ const m=$('msg');if(m.textContent.includes(old))m.textContent=m.textContent.replace(old,nameOf(p))}; // le message en cours suit le nouveau nom
+const openFaces=p=>{closeChooser();facePlayer=p;renderFaces();renderColors();$('faces').showModal()};
 $('players').onclick=e=>{const b=e.target.closest('button[data-p]');if(b)openFaces(+b.dataset.p)};
 $('facegrid').onclick=e=>{const b=e.target.closest('button[data-f]');if(b)setFace(facePlayer,+b.dataset.f)};
+$('colorgrid').onclick=e=>{const b=e.target.closest('button[data-c]');if(b&&!b.disabled)setColor(facePlayer,+b.dataset.c)};
 $('faceclose').onclick=()=>$('faces').close();
 const picks=()=>[0,1,2,3].map(p=>+$('k'+p).value);
 // « Garder la partie » change qui tient une couleur en cours de jeu ; ajouter ou retirer une couleur demande une nouvelle partie.
@@ -597,7 +634,7 @@ let setupMode='standard';
 const modeUI=()=>{document.querySelectorAll('#modeseg button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.mode===setupMode));
  $('moderule').textContent=setupMode==='capture'?'En mode Capture, si un pion peut capturer un pion adverse, il doit le faire : aucun autre pion ne peut être joué.':'En mode Standard, capturer reste un choix : vous pouvez jouer un autre pion.'};
 $('modeseg').onclick=e=>{const b=e.target.closest('button[data-mode]');if(b){setupMode=b.dataset.mode;modeUI()}};
-const setup=()=>{closeChooser();G.kind.forEach((k,p)=>$('k'+p).value=k);setupMode=G.mode==='capture'?'capture':'standard';modeUI();fit();$('setup').showModal()};
+const setup=()=>{closeChooser();buildRows(G.kind);setupMode=G.mode==='capture'?'capture':'standard';modeUI();fit();$('setup').showModal()};
 $('new').onclick=setup;$('rows').onchange=fit;
 $('setup').querySelector('.quick').onclick=e=>{const q=e.target.dataset.q;if(q){[...q].forEach((v,p)=>$('k'+p).value=v);fit()}};
 $('cancel').onclick=()=>$('setup').close();
@@ -611,7 +648,6 @@ const hot=window.claude?.hot;hot?.snapshot?.(()=>phase==='over'?{}:G);
 hot?.ready?hot.ready(boot):boot(hot?.data);
 }
 </script>
-
 
 <script>
 // Hors ligne : le service worker met le jeu en cache pour l'icône de l'écran d'accueil.
