@@ -121,6 +121,7 @@ const calm=matchMedia('(prefers-reduced-motion: reduce)');
 const store=(k,v)=>{try{if(v===undefined)return JSON.parse(localStorage.getItem(k));localStorage.setItem(k,JSON.stringify(v))}catch{return null}};
 const pref={sound:true,faces:[0,1,2,3],...store('envol-pref'),speed:0};
 pref.faces=[0,1,2,3].map((d,i)=>Number.isInteger(pref.faces?.[i])&&pref.faces[i]>=0&&pref.faces[i]<10?pref.faces[i]:d);
+pref.sound=pref.sound!==false; // son activé par défaut
 const faceOf=p=>pref.faces[p]; // toujours le plus rapide, même si un ancien réglage lent est enregistré
 let G,seen=[],phase='',val=0,gen=0,opts=[];
 const later=(f,ms)=>{const g=gen;setTimeout(()=>g===gen&&f(),ms)};
@@ -152,25 +153,42 @@ for(let p=0;p<4;p++)for(let r=51;r<56;r++){const[x,y]=cell(p,0,r);s+=tile(x,y,CO
 s+='<circle cx="7.5" cy="7.5" r=".5" fill="#fff6e2"/></svg>';$('board').insertAdjacentHTML('afterbegin',s)}
 const T=[0,1,2,3].map(p=>[0,1,2,3].map(k=>{const b=document.createElement('button');b.className='pawn';b.innerHTML=pawn(p);b.tabIndex=-1;b.setAttribute('aria-label',NAME[p]+' '+(k+1));b.onclick=e=>{if(e.detail===0&&phase==='pick'&&p===G.turn&&opts.includes(k))move(k)};$('board').append(b);return b}));
 
-let ac;try{ac=new(window.AudioContext||window.webkitAudioContext)({latencyHint:'interactive'})}catch{}
-// iOS n'autorise le son qu'à la fin d'un toucher : on réveille l'audio ici, jamais pendant le lancer.
-const wake=()=>{if(pref.sound&&ac&&ac.state!=='running')ac.resume().catch(()=>{})};for(const t of['pointerup','click','keyup'])addEventListener(t,wake);
-const tone=(f,d=.05,t='triangle',at=0)=>{if(!pref.sound||ac?.state!=='running')return;try{const o=ac.createOscillator(),g=ac.createGain(),n=ac.currentTime+at;o.type=t;o.frequency.value=f;g.gain.setValueAtTime(.12,n);g.gain.exponentialRampToValueAtTime(.001,n+d);o.connect(g).connect(ac.destination);o.start(n);o.stop(n+d)}catch{}};
+// Audio iOS : le contexte est créé/débloqué DANS un geste (jamais au chargement, sinon il reste
+// suspendu), avec un buffer silencieux, et la session « playback » pour ignorer l'interrupteur silencieux.
+let ac,audioUnlocked=false;
+const ensureAudio=create=>{if(!pref.sound)return null;
+ try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch{}
+ if(!ac){if(!create)return null;
+  try{ac=new(window.AudioContext||window.webkitAudioContext)({latencyHint:'interactive'})}catch{return null}
+  ac.onstatechange=()=>{if(ac.state==='running')audioUnlocked=true}}
+ if(ac.state!=='running')ac.resume().catch(()=>{});
+ if(!audioUnlocked)try{const b=ac.createBuffer(1,1,ac.sampleRate),src=ac.createBufferSource();src.buffer=b;src.connect(ac.destination);src.start(0)}catch{}
+ return ac};
+const wake=()=>ensureAudio(true);
+for(const t of['pointerdown','touchstart','touchend','pointerup','click','keydown'])addEventListener(t,wake,{passive:true,capture:true});
+addEventListener('visibilitychange',()=>{if(!document.hidden&&audioUnlocked)wake()});
+addEventListener('pageshow',()=>{if(audioUnlocked)wake()});
+// Joue dès que le contexte tourne ; si reprise en cours, attend (brièvement) au lieu de jeter le son.
+const withAudio=fn=>{if(!pref.sound)return;const c=ensureAudio(false);if(!c)return;
+ if(c.state==='running'){audioUnlocked=true;fn();return}
+ let done=false;const go=()=>{if(!done&&c.state==='running'){done=true;audioUnlocked=true;fn()}};
+ c.resume().then(go).catch(()=>{});setTimeout(go,150)};
+const tone=(f,d=.05,t='triangle',at=0)=>withAudio(()=>{try{const o=ac.createOscillator(),g=ac.createGain(),n=ac.currentTime+at;o.type=t;o.frequency.value=f;g.gain.setValueAtTime(.12,n);g.gain.exponentialRampToValueAtTime(.001,n+d);o.connect(g).connect(ac.destination);o.start(n);o.stop(n+d)}catch{}});
 // Sons synthétisés (aucun fichier externe) : dé en plastique, capture « miam ! » et sortie de pion « pop ! »
 let noiseBuf;const noiseSrc=()=>{if(!noiseBuf){noiseBuf=ac.createBuffer(1,ac.sampleRate*.12,ac.sampleRate);const d=noiseBuf.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=(Math.random()*2-1)*(1-i/d.length)}const src=ac.createBufferSource();src.buffer=noiseBuf;return src};
-const clack=(vol=.18,at=0,freq=2100)=>{if(!pref.sound||ac?.state!=='running')return;try{const n=ac.currentTime+at,src=noiseSrc(),bp=ac.createBiquadFilter(),g=ac.createGain();bp.type='bandpass';bp.frequency.value=freq*(0.85+Math.random()*.3);bp.Q.value=7;g.gain.setValueAtTime(vol,n);g.gain.exponentialRampToValueAtTime(.001,n+.055);src.connect(bp).connect(g).connect(ac.destination);src.start(n);src.stop(n+.07);
- const o=ac.createOscillator(),og=ac.createGain();o.type='triangle';o.frequency.setValueAtTime(240+Math.random()*80,n);o.frequency.exponentialRampToValueAtTime(95,n+.045);og.gain.setValueAtTime(vol*.5,n);og.gain.exponentialRampToValueAtTime(.001,n+.05);o.connect(og).connect(ac.destination);o.start(n);o.stop(n+.055)}catch{}};
-const chomp=()=>{if(!pref.sound||ac?.state!=='running')return;try{const bite=at=>{const n=ac.currentTime+at,src=noiseSrc(),lp=ac.createBiquadFilter(),g=ac.createGain();lp.type='lowpass';lp.frequency.setValueAtTime(2600,n);lp.frequency.exponentialRampToValueAtTime(500,n+.09);g.gain.setValueAtTime(.32,n);g.gain.exponentialRampToValueAtTime(.001,n+.1);src.connect(lp).connect(g).connect(ac.destination);src.start(n);src.stop(n+.11);
+const clack=(vol=.18,at=0,freq=2100)=>withAudio(()=>{try{const n=ac.currentTime+at,src=noiseSrc(),bp=ac.createBiquadFilter(),g=ac.createGain();bp.type='bandpass';bp.frequency.value=freq*(0.85+Math.random()*.3);bp.Q.value=7;g.gain.setValueAtTime(vol,n);g.gain.exponentialRampToValueAtTime(.001,n+.055);src.connect(bp).connect(g).connect(ac.destination);src.start(n);src.stop(n+.07);
+ const o=ac.createOscillator(),og=ac.createGain();o.type='triangle';o.frequency.setValueAtTime(240+Math.random()*80,n);o.frequency.exponentialRampToValueAtTime(95,n+.045);og.gain.setValueAtTime(vol*.5,n);og.gain.exponentialRampToValueAtTime(.001,n+.05);o.connect(og).connect(ac.destination);o.start(n);o.stop(n+.055)}catch{}});
+const chomp=()=>withAudio(()=>{try{const bite=at=>{const n=ac.currentTime+at,src=noiseSrc(),lp=ac.createBiquadFilter(),g=ac.createGain();lp.type='lowpass';lp.frequency.setValueAtTime(2600,n);lp.frequency.exponentialRampToValueAtTime(500,n+.09);g.gain.setValueAtTime(.32,n);g.gain.exponentialRampToValueAtTime(.001,n+.1);src.connect(lp).connect(g).connect(ac.destination);src.start(n);src.stop(n+.11);
   const o=ac.createOscillator(),og=ac.createGain();o.type='square';o.frequency.setValueAtTime(620,n);o.frequency.exponentialRampToValueAtTime(90,n+.1);og.gain.setValueAtTime(.16,n);og.gain.exponentialRampToValueAtTime(.001,n+.11);o.connect(og).connect(ac.destination);o.start(n);o.stop(n+.12)};
  bite(0);bite(.13);
- const n=ac.currentTime+.26,o=ac.createOscillator(),g=ac.createGain();o.type='sine';o.frequency.setValueAtTime(170,n);o.frequency.exponentialRampToValueAtTime(560,n+.16);g.gain.setValueAtTime(.2,n);g.gain.exponentialRampToValueAtTime(.001,n+.2);o.connect(g).connect(ac.destination);o.start(n);o.stop(n+.21)}catch{}};
+ const n=ac.currentTime+.26,o=ac.createOscillator(),g=ac.createGain();o.type='sine';o.frequency.setValueAtTime(170,n);o.frequency.exponentialRampToValueAtTime(560,n+.16);g.gain.setValueAtTime(.2,n);g.gain.exponentialRampToValueAtTime(.001,n+.2);o.connect(g).connect(ac.destination);o.start(n);o.stop(n+.21)}catch{}});
 
-const popOut=()=>{if(!pref.sound||ac?.state!=='running')return;try{const n=ac.currentTime;
+const popOut=()=>withAudio(()=>{try{const n=ac.currentTime;
  const src=noiseSrc(),bp=ac.createBiquadFilter(),ng=ac.createGain();bp.type='bandpass';bp.frequency.setValueAtTime(900,n);bp.frequency.exponentialRampToValueAtTime(2400,n+.06);bp.Q.value=4;
  ng.gain.setValueAtTime(.22,n);ng.gain.exponentialRampToValueAtTime(.001,n+.07);src.connect(bp).connect(ng).connect(ac.destination);src.start(n);src.stop(n+.08);
  const o=ac.createOscillator(),g=ac.createGain();o.type='sine';o.frequency.setValueAtTime(320,n);o.frequency.exponentialRampToValueAtTime(980,n+.11);o.frequency.exponentialRampToValueAtTime(760,n+.16);
  g.gain.setValueAtTime(.0001,n);g.gain.exponentialRampToValueAtTime(.26,n+.015);g.gain.exponentialRampToValueAtTime(.001,n+.18);o.connect(g).connect(ac.destination);o.start(n);o.stop(n+.19);
- tone(880,.07,'triangle',.07);tone(1318,.1,'triangle',.12)}catch{}};
+ tone(880,.07,'triangle',.07);tone(1318,.1,'triangle',.12)}catch{}});
 
 
 const spot=(p,k)=>{const r=G.pos[p][k],[x,y]=cell(p,k,r);if(r<0)return[x,y,1.25];
@@ -308,7 +326,7 @@ const endDrag=e=>{if(!drag||e.pointerId!==drag.id)return;const d=drag;drag=null;
 $('stage').addEventListener('pointerup',endDrag);
 $('stage').addEventListener('pointercancel',endDrag);
 const prefs=()=>{store('envol-pref',pref);$('snd').textContent=pref.sound?'Son activé':'Son coupé';$('snd').setAttribute('aria-pressed',pref.sound);};
-$('snd').onclick=()=>{pref.sound=!pref.sound;prefs()};
+$('snd').onclick=()=>{pref.sound=!pref.sound;prefs();if(pref.sound){ensureAudio(true);tone(880,.08,'triangle',.02)}};
 const buildRows=vals=>{$('rows').innerHTML=NAME.map((n,p)=>`<div class="row"><span style="--c:${COL[p]}"><span class="ric">${pawn(p,1)}</span><label for="k${p}">${n}</label></span><select id="k${p}"><option value="1">Joueur</option><option value="3">Ordinateur facile</option><option value="4">Ordinateur moyen</option><option value="2">Ordinateur difficile</option><option value="0">Absent</option></select></div>`).join('');
  if(vals)vals.forEach((v,p)=>$('k'+p).value=v)};
 buildRows();
