@@ -1,0 +1,344 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Cycla</title>
+<meta name="application-name" content="Cycla"><meta name="apple-mobile-web-app-title" content="Cycla"><link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20viewBox%3D%220%200%2064%2064%22%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%3E%3Crect%20x%3D%223%22%20y%3D%223%22%20width%3D%2258%22%20height%3D%2258%22%20rx%3D%2215%22%20fill%3D%22%23fff6e2%22%2F%3E%3Ccircle%20cx%3D%2220%22%20cy%3D%2220%22%20r%3D%227%22%20fill%3D%22%23e63946%22%2F%3E%3Ccircle%20cx%3D%2244%22%20cy%3D%2220%22%20r%3D%227%22%20fill%3D%22%2327ae60%22%2F%3E%3Ccircle%20cx%3D%2220%22%20cy%3D%2244%22%20r%3D%227%22%20fill%3D%22%23f4b942%22%2F%3E%3Ccircle%20cx%3D%2244%22%20cy%3D%2244%22%20r%3D%227%22%20fill%3D%22%232f80ed%22%2F%3E%3Cpath%20d%3D%22M24%2034q8%207%2016%200%22%20fill%3D%22none%22%20stroke%3D%22%231d2b3a%22%20stroke-width%3D%224%22%20stroke-linecap%3D%22round%22%2F%3E%3C%2Fsvg%3E"><link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
+<meta name="claude:search" content="Cycla, a playable ludo board game in French for two to four players. Each colour is a person on the shared screen or a computer player with three difficulty levels. Smiling pawns in red, green, yellow and blue race around a cross-shaped board. Swipe the die fast across the board; it stays where it lands. Also called parchis, pachisi, petits chevaux, dice race game.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="theme-color" content="#143f5e"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<style>
+:root{color-scheme:dark;--sky:#143f5e;--panel:#0e2e47;--ink:#fff8ea;--soft:#c6dbe6;--cream:#fff6e2;--dark:#1d2b3a}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--sky);color:var(--ink);font:500 16px/1.4 ui-rounded,"SF Pro Rounded","Trebuchet MS",system-ui,sans-serif;overflow:hidden;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent;touch-action:none;overscroll-behavior:none;-webkit-text-size-adjust:100%}
+#scene{position:fixed;inset:0;width:100%;height:100%;z-index:-1}
+button{font:inherit;color:inherit;border:0;cursor:pointer;touch-action:manipulation}
+:focus-visible{outline:3px solid #fff;outline-offset:3px}
+#app{height:100dvh;display:grid;grid-template:auto auto minmax(0,1fr) auto/minmax(0,1fr);gap:8px;padding-top:max(8px,env(safe-area-inset-top,0px));padding-bottom:max(8px,env(safe-area-inset-bottom,0px));padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));max-width:1180px;margin:auto}
+header{display:flex;align-items:center;gap:8px}
+h1{font-size:28px;line-height:1.05;font-weight:600;margin:0 auto 0 0;display:flex;align-items:center;gap:8px}.logo{width:30px;height:30px;flex:none;display:block}
+.btn{white-space:nowrap;min-height:48px;min-width:48px;padding:0 16px;border-radius:22px;background:var(--panel)}
+header .btn{min-height:36px;min-width:0;padding:0 12px;border-radius:18px;font-size:14px}
+.main{background:var(--cream);color:var(--dark);font-weight:600}
+#players{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+.pl{background:var(--panel);border-radius:12px;padding:5px 8px;border-bottom:5px solid var(--c);font-size:14px;line-height:1.25;opacity:.72;white-space:nowrap}
+.pl.on{background:var(--cream);color:var(--dark);opacity:1}
+.pl b{display:block;font-weight:600}.pl b svg{width:20px;height:20px;vertical-align:-5px;margin-right:3px}.pl i{display:flex;justify-content:space-between;align-items:center;font-style:normal;height:20px}.pl svg{width:18px;height:18px;flex:none}
+.pl.off{opacity:.3}
+button.pl{text-align:left;cursor:pointer}button.pl:active{transform:scale(.98)}
+.faces{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;margin:-2px 0 12px}
+.faces button{min-height:46px;border-radius:12px;background:#fff;border:2px solid #e3d5b8;padding:2px;display:grid;place-items:center}
+.faces button svg{width:38px;height:38px}
+.faces [aria-pressed=true]{border-color:var(--dark);background:#ffe9a8;box-shadow:0 0 0 2px #f4b942 inset}
+#facegrid button{min-height:58px}#facegrid button svg{width:48px;height:48px}
+#stage{container-type:size;position:relative;display:grid;place-items:center;min-height:0}
+#table{--mh:clamp(76px,15cqh,96px);position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);--bw:min(calc(100cqw - 16px),calc(100cqh - var(--mh)*2));width:calc(var(--bw) + 16px);height:calc(var(--bw) + var(--mh)*2);border-radius:22px;border:2px solid #2a6a86;background:radial-gradient(circle at 50% 38%,#16486a,#0e334e 72%);box-shadow:inset 0 0 0 5px #0a283e,inset 0 10px 24px #ffffff14,inset 0 -14px 28px #00000038,0 10px 24px #00000030}
+#board{--mh:clamp(76px,15cqh,96px);position:relative;width:min(calc(100cqw - 16px),calc(100cqh - var(--mh)*2));aspect-ratio:1;touch-action:none}
+#board>svg{position:absolute;inset:0;width:100%;height:100%;border-radius:4%;display:block}
+.pawn{position:absolute;left:0;top:0;width:6.6667%;height:6.6667%;padding:0;background:none;pointer-events:none;will-change:transform}
+.pawn svg{position:absolute;left:-14%;top:-14%;width:128%;height:128%;overflow:visible}
+.pawn .ring{visibility:hidden}
+.pawn.can .ring{visibility:visible}
+.hglow{position:absolute;width:36.8%;height:36.8%;border-radius:8.2%;border:1.5px solid var(--dc);border-color:color-mix(in srgb,var(--dc) 34%,#000);background:radial-gradient(closest-side,#0000001f,transparent 72%);box-shadow:0 0 10px 1px color-mix(in srgb,var(--dc) 42%,#000),inset 0 0 14px #00000033;opacity:0;z-index:2;pointer-events:none;transition:opacity .3s ease}
+.hglow.on{animation:hglow 1.8s ease-in-out infinite;will-change:opacity}
+@keyframes hglow{0%,100%{opacity:.35}50%{opacity:.75}}
+#board{--u:calc(min(calc(100cqw - 16px),calc(100cqh - var(--mh)*2))/15);--s:calc(var(--u)*2.2);cursor:default}
+#board.ready,#stage.ready{cursor:pointer}
+#roll{position:absolute;left:0;top:0;width:var(--s);height:var(--s);padding:0;background:none;border-radius:50%;z-index:500;pointer-events:none;will-change:transform;touch-action:none}
+#roll>*{position:absolute;inset:0}
+#shade{will-change:transform;border-radius:30%;background:radial-gradient(closest-side,#0b1722b0 45%,#0b172200);inset:-14%!important;transform:translate(9%,14%)}
+#lift{perspective:calc(var(--s)*5);will-change:transform}
+#die{position:absolute;inset:11%;transform-style:preserve-3d;will-change:transform}
+#die svg{position:absolute;inset:0;width:100%;height:100%;backface-visibility:hidden;-webkit-backface-visibility:hidden}
+#tray{background:var(--panel);border-radius:22px;padding:10px 14px;border-left:8px solid var(--c)}
+#msg{font-size:clamp(17px,4.6vw,20px);line-height:1.2;margin:0;min-height:1.2em;display:flex;align-items:center}
+#ms{font-size:14px;color:var(--soft);margin:0 0 6px}
+.seg{display:flex;background:var(--sky);border-radius:22px;padding:3px}
+.seg button{flex:1;min-height:48px;border-radius:20px;background:none;padding:0 6px;font-size:15px}
+.seg [aria-pressed=true]{background:var(--cream);color:var(--dark)}
+dialog{border:0;border-radius:24px;background:var(--cream);color:var(--dark);padding:22px;width:min(420px,calc(100vw - 32px));max-height:90vh;overflow:auto}
+dialog::backdrop{background:#06182acc}
+h2{margin:0 0 12px;font-size:26px;line-height:1.1;font-weight:600}
+.row{display:grid;grid-template-columns:92px minmax(0,1fr);align-items:center;gap:8px;margin-bottom:8px}
+.row svg{width:24px;height:24px;vertical-align:-7px;margin-right:5px}
+select{font:inherit;font-size:16px;min-height:48px;border-radius:12px;border:2px solid #cbbd9f;background:#fff;color:var(--dark);padding:0 10px;width:100%}
+dialog p,dialog li{font-weight:400;margin:8px 0}
+dialog ol{padding-left:24px;font-size:18px}
+.quick{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}.quick button{flex:1 1 100px;min-height:48px;border-radius:22px;background:#143f5e;color:#fff8ea;padding:0 12px;white-space:nowrap}
+.acts{flex-wrap:wrap;display:flex;gap:8px;margin-top:16px}.acts .btn{flex:1 1 auto;color:var(--ink)}.acts .go{background:#c92743}.acts .btn:not(.go){background:#e9dcc0;color:var(--dark)}
+@media(max-width:480px){h1{font-size:22px}header .btn{min-height:34px;padding:0 10px;font-size:13px}#app{gap:6px;padding-left:max(8px,env(safe-area-inset-left,0px));padding-right:max(8px,env(safe-area-inset-right,0px))}.pl{font-size:12px;padding:4px 5px}.pl i{font-size:11px;gap:2px}.pl svg{width:13px;height:13px}#tray{padding:8px 10px}#ms{font-size:13px}}
+@media(min-width:820px) and (min-aspect-ratio:1/1){
+#app{grid-template:auto auto minmax(0,1fr)/minmax(0,1fr) 300px;column-gap:28px;padding-block:18px}
+#stage{grid-row:1/4;grid-column:1}header{grid-area:1/2;flex-wrap:wrap}h1{width:100%;font-size:42px}
+#players{grid-area:2/2;grid-template-columns:1fr 1fr;gap:8px}#tray{grid-area:3/2;align-self:end;padding:16px}
+}
+@media(prefers-reduced-motion:reduce){.pawn.can svg{animation:none}.hglow.on{animation:none;opacity:.6}}
+</style>
+<svg id="scene" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+<rect width="100" height="100" fill="#143f5e"/><path d="M0 58Q20 46 42 57T100 50V100H0Z" fill="#1b5272"/><path d="M0 74Q26 60 55 73T100 67V100H0Z" fill="#236680"/><path d="M0 89Q30 79 62 88T100 84V100H0Z" fill="#17495f"/></svg>
+<div id="app">
+<header><h1><svg class="logo" aria-hidden="true" focusable="false" viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg"><rect x="3" y="3" width="58" height="58" rx="15" fill="#fff6e2"/><circle cx="20" cy="20" r="7" fill="#e63946"/><circle cx="44" cy="20" r="7" fill="#27ae60"/><circle cx="20" cy="44" r="7" fill="#f4b942"/><circle cx="44" cy="44" r="7" fill="#2f80ed"/><path d="M24 34q8 7 16 0" fill="none" stroke="#1d2b3a" stroke-width="4" stroke-linecap="round"/></svg>Cycla</h1><button class="btn" id="snd" aria-pressed="true">Son activé</button><button class="btn main" id="new">Joueurs</button></header>
+<div id="players"></div>
+<div id="stage"><div id="table" aria-hidden="true"></div><div id="board" aria-label="Plateau de Cycla"><button id="roll" aria-label="Lancer le dé"><span id="shade"></span><span id="lift"><span id="die"></span></span></button></div></div>
+<div id="tray"><p id="msg" aria-live="polite"></p><p id="ms">Balayez le dé du doigt pour le lancer</p></div>
+</div>
+<dialog id="setup"><h2>Cycla — Qui joue ?</h2><div class="quick"><button data-q="1111">4 joueurs</button><button data-q="1010">2 joueurs</button><button data-q="1444">Seul contre 3</button></div><div id="rows"></div>
+<p>Un 6 fait sortir un pion de sa maison et rejouer. Capturer un pion adverse fait aussi rejouer. Les cases colorées de la piste sont protégées : un pion qui s'y trouve ne peut pas être capturé. Partout ailleurs sur la piste, on peut se faire capturer.</p>
+<p id="err" role="alert"></p><div class="acts"><button class="btn" id="cancel">Fermer</button><button class="btn" id="swap">Garder la partie</button><button class="btn go" id="start">Nouvelle partie</button></div></dialog>
+<dialog id="faces"><h2 id="facet"></h2><div class="faces" id="facegrid"></div><div class="acts"><button class="btn" id="faceclose">Fermer</button></div></dialog>
+<dialog id="end"><h2 id="endt"></h2><ol id="rank"></ol><div class="acts"><button class="btn go" id="again">Rejouer</button></div></dialog>
+<script>
+{
+/*rules*/
+const Q=[[1,6],[2,6],[3,6],[4,6],[5,6],[6,5],[6,4],[6,3],[6,2],[6,1],[6,0],[7,0],[8,0]];
+const rot=([x,y],n)=>{while(n--)[x,y]=[14-y,x];return[x,y]};
+const TRACK=[0,1,2,3].flatMap(n=>Q.map(c=>rot(c,n)));
+const NEST=[[1.6,1.6],[3.4,1.6],[3.4,3.4],[1.6,3.4]];
+const SAFE=a=>a%13===0; // cases colorées de la piste (départ de chaque couleur : 0,13,26,39) : protégées, aucune capture
+const abs=(p,r)=>(r+13*p)%52;
+// position : -1 maison, 0-50 piste, 51-55 couloir, 56 arrivée
+const cell=(p,k,r)=>{if(r<0){const o=[[0,0],[9,0],[9,9],[0,9]][p];return[NEST[k][0]+o[0],NEST[k][1]+o[1]]}
+ return r<51?TRACK[abs(p,r)]:rot([r-50,7],p)};
+const target=(r,v)=>r<0?(v===6?0:null):r+v<=56?r+v:null;
+const legal=(pos,p,v)=>[0,1,2,3].filter(k=>pos[p][k]!==56&&target(pos[p][k],v)!==null);
+const hits=(pos,p,r)=>{if(r<0||r>50||SAFE(abs(p,r)))return[];const a=abs(p,r),o=[];
+ pos.forEach((b,q)=>q!==p&&b.forEach((s,k)=>{if(s>=0&&s<51&&abs(q,s)===a)o.push([q,k])}));return o};
+const apply=(pos,p,k,v)=>{const r=target(pos[p][k],v),h=hits(pos,p,r);pos[p][k]=r;h.forEach(([q,j])=>pos[q][j]=-1);
+ return{r,h,again:v===6||h.length>0}};
+const danger=(pos,p,r)=>{if(r<0||r>50||SAFE(abs(p,r)))return 0;let n=0;
+ pos.forEach((b,q)=>q!==p&&b.forEach(s=>{if(s>=0&&s<51){const d=(abs(p,r)-abs(q,s)+52)%52;if(d>0&&d<7&&s+d<51)n++}}));return n};
+const think=(pos,p,v)=>{let best=-1,top=-1e9;for(const k of legal(pos,p,v)){const a=pos[p][k],r=target(a,v);
+ let s=r/10+(r===56?45:0)+(a<0?32:0)+(a<51&&r>50?22:0)+(danger(pos,p,a)-danger(pos,p,r))*(8+Math.max(a,0)/3);
+ if(r<51&&SAFE(abs(p,r)))s+=10;for(const[q,j]of hits(pos,p,r))s+=40+pos[q][j];if(s>top){top=s;best=k}}return best};
+// Qui tient une couleur : 0 absent, 1 joueur, 3 ordi facile (au hasard), 4 moyen (attaque sans surveiller ses arrières), 2 difficile (pèse gains et risques)
+const greedy=(pos,p,v)=>{let best=-1,top=-1e9;for(const k of legal(pos,p,v)){const a=pos[p][k],r=target(a,v);
+ const s=a/10+(r===56?30:0)+(a<0?25:0)+hits(pos,p,r).length*40+Math.random()*12;if(s>top){top=s;best=k}}return best};
+const brain=(kind,pos,p,v)=>{if(kind===3){const o=legal(pos,p,v);return o[Math.random()*o.length|0]}return kind===4?greedy(pos,p,v):think(pos,p,v)};
+const rnd=()=>{const b=new Uint8Array(1);do crypto.getRandomValues(b);while(b[0]>251);return b[0]%6+1};
+/*end*/
+const $=i=>document.getElementById(i),NAME=['Rouge','Vert','Jaune','Bleu'],COL=['#e63946','#27ae60','#f4b942','#2f80ed'],DEEP=['#a4133c','#177245','#c98a00','#1b4f9c'];
+const SPD=[{die:150,step:28,bot:650,skip:140,botStep:90,botPick:550,botSkip:750,botAfter:450,botCapture:800}]; // dé à vitesse maximale ; rythme de l'ordinateur plus lent et lisible
+const KIND=['Absent','Joueur','Difficile','Facile','Moyen'],bot=p=>G.kind[p]>1;
+const calm=matchMedia('(prefers-reduced-motion: reduce)');
+const store=(k,v)=>{try{if(v===undefined)return JSON.parse(localStorage.getItem(k));localStorage.setItem(k,JSON.stringify(v))}catch{return null}};
+const pref={sound:true,faces:[0,1,2,3],...store('envol-pref'),speed:0};
+pref.faces=[0,1,2,3].map((d,i)=>Number.isInteger(pref.faces?.[i])&&pref.faces[i]>=0&&pref.faces[i]<10?pref.faces[i]:d);
+const faceOf=p=>pref.faces[p]; // toujours le plus rapide, même si un ancien réglage lent est enregistré
+let G,seen=[],phase='',val=0,gen=0,opts=[];
+const later=(f,ms)=>{const g=gen;setTimeout(()=>g===gen&&f(),ms)};
+
+const tile=(x,y,f)=>`<rect x="${x+.05}" y="${y+.05}" width=".9" height=".9" rx=".22" fill="${f}"/>`;
+const SMILE=[
+`<path d="M14.5 17.5l7 2.6M33.5 17.5l-7 2.6" stroke="#1d2b3a" stroke-width="2.6" stroke-linecap="round"/><circle cx="18.5" cy="23" r="2.4" fill="#1d2b3a"/><circle cx="29.5" cy="23" r="2.4" fill="#1d2b3a"/><path d="M16.5 27.5q7.5 6 15 0q-1 6.5-7.5 6.5t-7.5-6.5Z" fill="#1d2b3a"/><ellipse cx="24" cy="32.6" rx="3.6" ry="2" fill="#ff6b8a"/>`,
+`<path d="M15 18q3.5-2 7 0" fill="none" stroke="#1d2b3a" stroke-width="2.4" stroke-linecap="round"/><circle cx="18.5" cy="22.5" r="2.5" fill="#1d2b3a"/><circle cx="19.3" cy="21.7" r=".8" fill="#fff"/><path d="M26.5 22.5q3 2.4 6 0" fill="none" stroke="#1d2b3a" stroke-width="2.6" stroke-linecap="round"/><path d="M17.5 28q7 4.5 13.5-1.5" fill="none" stroke="#1d2b3a" stroke-width="2.6" stroke-linecap="round"/>`,
+`<path d="M14.5 23q4-4.5 8 0M25.5 23q4-4.5 8 0" fill="none" stroke="#1d2b3a" stroke-width="2.8" stroke-linecap="round"/><path d="M16.5 26.5q7.5 3 15 0q-.5 8-7.5 8t-7.5-8Z" fill="#1d2b3a"/><ellipse cx="24" cy="32.8" rx="4" ry="2.2" fill="#ff6b8a"/>`,
+`<path d="M8.5 20.5h31" stroke="#1d2b3a" stroke-width="2.4"/><rect x="12" y="18.5" width="10" height="7.5" rx="3" fill="#1d2b3a"/><rect x="26" y="18.5" width="10" height="7.5" rx="3" fill="#1d2b3a"/><path d="M22 20.5q2-1.6 4 0" fill="none" stroke="#1d2b3a" stroke-width="2.4"/><path d="M15 20.5l4 3.5M29 20.5l4 3.5" stroke="#fff" stroke-width="1.6" stroke-linecap="round" opacity=".75"/><path d="M18.5 30q5.5 3.5 11 0" fill="none" stroke="#1d2b3a" stroke-width="2.6" stroke-linecap="round"/>`,
+`<path d="M18 16.8l1.5 3.9 4.2.2-3.3 2.6 1.1 4-3.5-2.3-3.5 2.3 1.1-4-3.3-2.6 4.2-.2Z" fill="#f4b942" stroke="#1d2b3a" stroke-width="1.4" stroke-linejoin="round"/><path d="M30 16.8l1.5 3.9 4.2.2-3.3 2.6 1.1 4-3.5-2.3-3.5 2.3 1.1-4-3.3-2.6 4.2-.2Z" fill="#f4b942" stroke="#1d2b3a" stroke-width="1.4" stroke-linejoin="round"/><path d="M17 29q7 6 14 0q-1 6-7 6t-7-6Z" fill="#1d2b3a"/><ellipse cx="24" cy="33.6" rx="3.4" ry="1.8" fill="#ff6b8a"/>`,
+`<path d="M17.5 25.8c-3.8-2.7-5.2-4.4-5.2-6.5a2.8 2.8 0 0 1 5.2-1.6 2.8 2.8 0 0 1 5.2 1.6c0 2.1-1.4 3.8-5.2 6.5Z" fill="#c92743"/><path d="M30.5 25.8c-3.8-2.7-5.2-4.4-5.2-6.5a2.8 2.8 0 0 1 5.2-1.6 2.8 2.8 0 0 1 5.2 1.6c0 2.1-1.4 3.8-5.2 6.5Z" fill="#c92743"/><path d="M18.5 29.5q5.5 4 11 0" fill="none" stroke="#1d2b3a" stroke-width="2.6" stroke-linecap="round"/>`,
+`<path d="M15 19l7 7M22 19l-7 7M26 19l7 7M33 19l-7 7" stroke="#1d2b3a" stroke-width="2.8" stroke-linecap="round"/><path d="M16 31q2.7-2.6 5.3 0t5.4 0 5.3 0" fill="none" stroke="#1d2b3a" stroke-width="2.6" stroke-linecap="round"/>`,
+`<path d="M13.5 17.5l8 3.4M34.5 17.5l-8 3.4" stroke="#1d2b3a" stroke-width="3" stroke-linecap="round"/><circle cx="18.5" cy="24" r="2.4" fill="#1d2b3a"/><circle cx="29.5" cy="24" r="2.4" fill="#1d2b3a"/><path d="M18 34q6-4.5 12 0" fill="none" stroke="#1d2b3a" stroke-width="2.8" stroke-linecap="round"/>`,
+`<path d="M14.5 22q4 3 8 0M25.5 22q4 3 8 0" fill="none" stroke="#1d2b3a" stroke-width="2.8" stroke-linecap="round"/><circle cx="24" cy="30.5" r="2.6" fill="none" stroke="#1d2b3a" stroke-width="2.4"/><text x="33" y="15" font-size="10" font-weight="700" fill="#1d2b3a">z</text><text x="37.5" y="10" font-size="7" font-weight="700" fill="#1d2b3a">z</text>`,
+`<path d="M24 1.5L16.5 13.5h15Z" fill="#7b2d8b"/><path d="M20.8 7.5h6.4M18.6 11h10.8" stroke="#f4b942" stroke-width="2.2" stroke-linecap="round"/><circle cx="24" cy="2.2" r="2.6" fill="#f4b942"/><circle cx="18.5" cy="22.5" r="2.5" fill="#1d2b3a"/><circle cx="29.5" cy="22.5" r="2.5" fill="#1d2b3a"/><path d="M16.5 27q7.5 6.5 15 0q-1 7-7.5 7t-7.5-7Z" fill="#1d2b3a"/><ellipse cx="24" cy="32.8" rx="3.8" ry="2" fill="#ff6b8a"/>`];
+const FACE_NAME=['Déterminé','Clin d’œil','Rire','Cool','Yeux étoiles','Yeux cœurs','Étourdi','Fâché','Endormi','Fête'];
+const pawn=(p,m,f=faceOf(p))=>`<svg viewBox="0 0 48 48" aria-hidden="true">${m?'':'<circle class="ring" cx="24" cy="24" r="23" fill="none" stroke="#1d2b3a" stroke-width="1.8" stroke-dasharray="5 4" opacity=".75"/><ellipse cx="24" cy="43" rx="12" ry="3" fill="#1d2b3a" opacity=".28"/>'}<circle cx="24" cy="24" r="16.5" fill="${COL[p]}" stroke="#fff" stroke-width="3"/><ellipse cx="18" cy="15.5" rx="5" ry="3" fill="#fff" opacity=".35" transform="rotate(-25 18 15.5)"/><circle cx="14.8" cy="27.5" r="2.8" fill="#ff8fa3" opacity=".65"/><circle cx="33.2" cy="27.5" r="2.8" fill="#ff8fa3" opacity=".65"/>${SMILE[f]}</svg>`;
+const pips={1:[4],2:[2,6],3:[2,4,6],4:[0,2,6,8],5:[0,2,4,6,8],6:[0,2,3,5,6,8]};
+const FACE={1:[0,0],6:[0,180],2:[0,90],5:[0,-90],3:[90,0],4:[-90,0]};
+$('die').innerHTML=[1,2,3,4,5,6].map(n=>`<svg viewBox="0 0 62 62" style="transform:rotateX(${FACE[n][0]}deg) rotateY(${FACE[n][1]}deg) translateZ(calc(var(--s)*.389))"><rect width="62" height="62" rx="4" fill="#d9c69c"/><rect x="2" y="2" width="58" height="58" rx="11" fill="#fffaf0"/>${pips[n].map(i=>`<circle cx="${15+i%3*16}" cy="${15+(i/3|0)*16}" r="${n===1?8:5.6}" fill="${n===1?'#c92743':'#1d2b3a'}"/>`).join('')}</svg>`).join('');
+
+{let s='<svg viewBox="0 0 15 15" aria-hidden="true"><rect width="15" height="15" fill="#fff6e2"/>';
+[[0,0],[9,0],[9,9],[0,9]].forEach(([x,y],p)=>{s+=`<rect class="house" data-p="${p}" x="${x+.24}" y="${y+.24}" width="5.52" height="5.52" rx=".45" fill="${COL[p]}"/><rect x="${x+1.08}" y="${y+1.08}" width="3.84" height="3.84" rx=".75" fill="#fff6e2"/>`;
+ NEST.forEach(([nx,ny])=>s+=`<circle cx="${x+nx+.5}" cy="${y+ny+.5}" r=".56" fill="${COL[p]}" opacity=".28"/><circle cx="${x+nx+.5}" cy="${y+ny+.5}" r=".56" fill="none" stroke="${DEEP[p]}" stroke-width=".09"/>`)});
+TRACK.forEach(([x,y],i)=>{const st=i%13===0;s+=tile(x,y,st?COL[i/13]:'#eedfbd')});
+for(let p=0;p<4;p++)for(let r=51;r<56;r++){const[x,y]=cell(p,0,r);s+=tile(x,y,COL[p])}
+['6 6L6 9','6 6L9 6','9 6L9 9','6 9L9 9'].forEach((d,p)=>s+=`<path d="M7.5 7.5L${d}Z" fill="${COL[p]}"/>`);
+s+='<circle cx="7.5" cy="7.5" r=".5" fill="#fff6e2"/></svg>';$('board').insertAdjacentHTML('afterbegin',s)}
+const T=[0,1,2,3].map(p=>[0,1,2,3].map(k=>{const b=document.createElement('button');b.className='pawn';b.innerHTML=pawn(p);b.tabIndex=-1;b.setAttribute('aria-label',NAME[p]+' '+(k+1));b.onclick=e=>{if(e.detail===0&&phase==='pick'&&p===G.turn&&opts.includes(k))move(k)};$('board').append(b);return b}));
+
+let ac;try{ac=new(window.AudioContext||window.webkitAudioContext)({latencyHint:'interactive'})}catch{}
+// iOS n'autorise le son qu'à la fin d'un toucher : on réveille l'audio ici, jamais pendant le lancer.
+const wake=()=>{if(pref.sound&&ac&&ac.state!=='running')ac.resume().catch(()=>{})};for(const t of['pointerup','click','keyup'])addEventListener(t,wake);
+const tone=(f,d=.05,t='triangle',at=0)=>{if(!pref.sound||ac?.state!=='running')return;try{const o=ac.createOscillator(),g=ac.createGain(),n=ac.currentTime+at;o.type=t;o.frequency.value=f;g.gain.setValueAtTime(.12,n);g.gain.exponentialRampToValueAtTime(.001,n+d);o.connect(g).connect(ac.destination);o.start(n);o.stop(n+d)}catch{}};
+// Sons synthétisés (aucun fichier externe) : dé en plastique, capture « miam ! » et sortie de pion « pop ! »
+let noiseBuf;const noiseSrc=()=>{if(!noiseBuf){noiseBuf=ac.createBuffer(1,ac.sampleRate*.12,ac.sampleRate);const d=noiseBuf.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=(Math.random()*2-1)*(1-i/d.length)}const src=ac.createBufferSource();src.buffer=noiseBuf;return src};
+const clack=(vol=.18,at=0,freq=2100)=>{if(!pref.sound||ac?.state!=='running')return;try{const n=ac.currentTime+at,src=noiseSrc(),bp=ac.createBiquadFilter(),g=ac.createGain();bp.type='bandpass';bp.frequency.value=freq*(0.85+Math.random()*.3);bp.Q.value=7;g.gain.setValueAtTime(vol,n);g.gain.exponentialRampToValueAtTime(.001,n+.055);src.connect(bp).connect(g).connect(ac.destination);src.start(n);src.stop(n+.07);
+ const o=ac.createOscillator(),og=ac.createGain();o.type='triangle';o.frequency.setValueAtTime(240+Math.random()*80,n);o.frequency.exponentialRampToValueAtTime(95,n+.045);og.gain.setValueAtTime(vol*.5,n);og.gain.exponentialRampToValueAtTime(.001,n+.05);o.connect(og).connect(ac.destination);o.start(n);o.stop(n+.055)}catch{}};
+const chomp=()=>{if(!pref.sound||ac?.state!=='running')return;try{const bite=at=>{const n=ac.currentTime+at,src=noiseSrc(),lp=ac.createBiquadFilter(),g=ac.createGain();lp.type='lowpass';lp.frequency.setValueAtTime(2600,n);lp.frequency.exponentialRampToValueAtTime(500,n+.09);g.gain.setValueAtTime(.32,n);g.gain.exponentialRampToValueAtTime(.001,n+.1);src.connect(lp).connect(g).connect(ac.destination);src.start(n);src.stop(n+.11);
+  const o=ac.createOscillator(),og=ac.createGain();o.type='square';o.frequency.setValueAtTime(620,n);o.frequency.exponentialRampToValueAtTime(90,n+.1);og.gain.setValueAtTime(.16,n);og.gain.exponentialRampToValueAtTime(.001,n+.11);o.connect(og).connect(ac.destination);o.start(n);o.stop(n+.12)};
+ bite(0);bite(.13);
+ const n=ac.currentTime+.26,o=ac.createOscillator(),g=ac.createGain();o.type='sine';o.frequency.setValueAtTime(170,n);o.frequency.exponentialRampToValueAtTime(560,n+.16);g.gain.setValueAtTime(.2,n);g.gain.exponentialRampToValueAtTime(.001,n+.2);o.connect(g).connect(ac.destination);o.start(n);o.stop(n+.21)}catch{}};
+
+const popOut=()=>{if(!pref.sound||ac?.state!=='running')return;try{const n=ac.currentTime;
+ const src=noiseSrc(),bp=ac.createBiquadFilter(),ng=ac.createGain();bp.type='bandpass';bp.frequency.setValueAtTime(900,n);bp.frequency.exponentialRampToValueAtTime(2400,n+.06);bp.Q.value=4;
+ ng.gain.setValueAtTime(.22,n);ng.gain.exponentialRampToValueAtTime(.001,n+.07);src.connect(bp).connect(ng).connect(ac.destination);src.start(n);src.stop(n+.08);
+ const o=ac.createOscillator(),g=ac.createGain();o.type='sine';o.frequency.setValueAtTime(320,n);o.frequency.exponentialRampToValueAtTime(980,n+.11);o.frequency.exponentialRampToValueAtTime(760,n+.16);
+ g.gain.setValueAtTime(.0001,n);g.gain.exponentialRampToValueAtTime(.26,n+.015);g.gain.exponentialRampToValueAtTime(.001,n+.18);o.connect(g).connect(ac.destination);o.start(n);o.stop(n+.19);
+ tone(880,.07,'triangle',.07);tone(1318,.1,'triangle',.12)}catch{}};
+
+
+const spot=(p,k)=>{const r=G.pos[p][k],[x,y]=cell(p,k,r);if(r<0)return[x,y,1.25];
+ const same=[];G.pos.forEach((b,q)=>G.kind[q]&&b.forEach((s,j)=>{if(s>=0){const c=cell(q,j,s);if(c[0]===x&&c[1]===y)same.push(q*4+j)}}));
+ if(same.length<2)return[x,y,1];const a=same.indexOf(p*4+k)/same.length*2*Math.PI+.8;return[x+.24*Math.cos(a),y+.24*Math.sin(a),.72]};
+const tf=([x,y,s])=>`translate(${x*100}%,${y*100}%) scale(${s})`;
+const place=()=>T.forEach((b,p)=>b.forEach((el,k)=>{el.hidden=!G.kind[p];const s=spot(p,k);el.style.transform=tf(s);el.style.zIndex=Math.round(s[1]*10)+10;const c=phase==='pick'&&p===G.turn&&opts.includes(k);el.classList.toggle('can',c);el.tabIndex=c?0:-1}));
+const say=t=>$('msg').textContent=t;
+const prog=p=>Math.round(G.pos[p].reduce((a,r)=>a+(r<0?0:r+1),0)/228*100); // avancement global : maison 0, départ 1, arrivée 57, sur 4 pions
+const GLOW=[[0,0],[9,0],[9,9],[0,9]].map(([x,y],p)=>{const d=document.createElement('div');d.className='hglow';d.dataset.p=p;d.style.left=(x+.24)/15*100+'%';d.style.top=(y+.24)/15*100+'%';d.style.setProperty('--c',COL[p]);d.style.setProperty('--dc',DEEP[p]);$('board').append(d);return d});
+const hud=()=>{$('players').innerHTML=NAME.map((n,p)=>`<button type="button" class="pl ${G.kind[p]?p===G.turn?'on':'':'off'}" data-p="${p}" title="Choisir le smiley de ${n}" aria-label="Choisir le smiley de ${n}" style="--c:${COL[p]}"><b>${pawn(p,1)}${n}</b>${KIND[G.kind[p]]}<i>${G.kind[p]?G.pos[p].filter(r=>r===56).length+'/4 · '+prog(p)+' %'+mini(seen[p]):''}</i></button>`).join('');
+ const gt=phase==='over'?-1:G.turn;GLOW.forEach(el=>el.classList.toggle('on',+el.dataset.p===gt))
+ for(const i of['tray','board'])$(i).style.setProperty('--c',COL[G.turn]);
+ const r=phase==='roll'&&!bot(G.turn);$('board').classList.toggle('ready',r);$('stage').classList.toggle('ready',r);$('roll').tabIndex=r?0:-1};
+// Le dé reste où il s'est arrêté : on le balaye du doigt (direction + force du geste),
+// il roule sur tout le plateau et dans les marges du haut et du bas, rebondit sur les bords de la table et se pose sur un nombre au hasard.
+const SMALL=1;let diePos=[6.4,6.4],dieRaf=0,drag=null;
+const ROLL=$('roll'),LIFT=$('lift'),SHADE=$('shade'),DIE=$('die');
+const dt=(x,y,sc=1)=>`translate3d(${(x/2.2*100).toFixed(3)}%,${(y/2.2*100).toFixed(3)}%,0) scale(${sc})`;
+const anim=(id,f,o)=>$(id).animate(f,o);
+const still=()=>{cancelAnimationFrame(dieRaf);['roll','lift','shade','die'].forEach(i=>$(i).getAnimations().forEach(x=>x.cancel()))};
+let tilt=0,shownFace=6,dieRx=0,dieRy=0,dieZ=0; // orientation affichée du dé, conservée d’un lancer à l’autre
+const cube=(n,x=0,y=0,z=0)=>`rotateX(13deg) rotateY(-11deg) rotateZ(${tilt+z}deg) rotateX(${-FACE[n][0]-x}deg) rotateY(${-FACE[n][1]-y}deg)`;
+const showDie=()=>{ROLL.style.transform=dt(diePos[0],diePos[1],1)};
+// Zone de roulement : le plateau + les marges en haut et en bas (toute la hauteur de la table).
+const bounds=()=>{const b=$('board').getBoundingClientRect(),t=$('table').getBoundingClientRect(),u=b.width/15;
+ return{minY:(t.top-b.top)/u,maxY:(t.bottom-b.top)/u-2.2}};
+const park=()=>{still();const B=bounds();diePos[1]=Math.max(B.minY,Math.min(B.maxY,diePos[1]));showDie()}; // aucun téléport : le dé attend là où il a fini
+// Lance le dé depuis sa position et son orientation actuelles, avec une vitesse (unités de plateau/seconde).
+// Fluidité après le relâchement : aucun changement de face brutal, le cube roule en continu depuis
+// l'orientation du doigt ; une correction douce (filtrée) vise l'orientation du résultat tiré, puis
+// une pose finale en courbe de Hermite (vitesse angulaire initiale conservée, arrivée à vitesse nulle).
+// Physique en sous-pas de 1/240 s, friction exponentielle exacte : identique à 30, 60 ou 120 Hz.
+const throwDie=(vx,vy,done)=>{still();const g=gen,B=bounds();let[x,y]=diePos,last=performance.now();
+ const FR=4.4,TUMB=110,STEER=2.6; // friction et culbute inchangées : lancer franc, posé en ~0,5 à 0,7 s
+ const newTilt=Math.random()*30-15,dTilt=newTilt-tilt;
+ // Bascule dans le repère du résultat sans aucun saut visuel (angles compensés), puis visée du résultat.
+ let A=[dieRx+FACE[shownFace][0]-FACE[val][0],dieRy+FACE[shownFace][1]-FACE[val][1],dieZ];
+ shownFace=val;dieRx=A[0];dieRy=A[1];
+ let C=[0,0,0],T=null,fin=null,hop=0,rotAcc=0,lastClack=0,elapsed=0;
+ const W=()=>[TUMB*vy,-TUMB*vx,.15*TUMB*vy];
+ const aim=()=>{const w=W(),P=A.map((a,i)=>a+w[i]/FR),[ox,oy]=FACE[val][0]?[0,180]:[180,180];let best=null;
+  for(const[a,b]of[[0,0],[ox,oy]]){const tx=a+360*Math.round((P[0]-a)/360),ty=b+360*Math.round((P[1]-b)/360),d=(tx-P[0])**2+(ty-P[1])**2;
+   if(!best||d<best[0])best=[d,tx,ty]}
+  T=[best[1],best[2],dTilt+360*Math.round((P[2]-dTilt)/360)]};
+ aim();
+ const step=now=>{if(g!==gen)return;const dtF=Math.min(.05,Math.max(0,(now-last)/1000));last=now;
+  const n=Math.max(1,Math.ceil(dtF/(1/240))),h=dtF/n;let bounceVol=0,bounceFreq=1700;
+  for(let s=0;s<n;s++){elapsed+=h;let fric=FR;
+   if(!fin){const w=W(),P=A.map((a,i)=>a+w[i]/FR),blend=1-Math.exp(-12*h);
+    for(let i=0;i<3;i++){C[i]+=(STEER*(T[i]-P[i])-C[i])*blend;A[i]+=(w[i]+C[i])*h}
+    rotAcc+=Math.hypot(w[0]+C[0],w[1]+C[1])*h;
+   }else{const u=Math.min(1,(elapsed-fin.t0)/fin.dur);fric=FR+8*u*u;
+    for(let i=0;i<3;i++){const D=fin.tgt[i]-fin.A[i],m=fin.W[i]*fin.dur;A[i]=fin.A[i]+D*(3*u*u-2*u**3)+m*(u**3-2*u*u+u)}}
+   const dec=Math.exp(-fric*h),dist=(1-dec)/fric;x+=vx*dist;y+=vy*dist;vx*=dec;vy*=dec;
+   let hit=0;
+   if(x<0){x=-x;hit=Math.abs(vx);vx=hit*(hit>3?.82:.55);bounceFreq=1700}
+   if(x>12.8){x=25.6-x;hit=Math.abs(vx);vx=-hit*(hit>3?.82:.55);bounceFreq=1700}
+   if(y<B.minY){y=2*B.minY-y;hit=Math.max(hit,Math.abs(vy));vy=Math.abs(vy)*(Math.abs(vy)>3?.82:.55);bounceFreq=1550}
+   if(y>B.maxY){y=2*B.maxY-y;hit=Math.max(hit,Math.abs(vy));vy=-Math.abs(vy)*(Math.abs(vy)>3?.82:.55);bounceFreq=1550}
+   if(hit){bounceVol=Math.max(bounceVol,.08+.18*Math.min(1,hit/25));if(!fin)aim()}
+   if(!fin&&Math.hypot(vx,vy)<=5.5){const w=W(),resid=Math.hypot(T[0]-A[0],T[1]-A[1]);
+    fin={t0:elapsed,dur:Math.min(.4,Math.max(.23,resid/650)),A:[...A],W:w.map((v,i)=>v+C[i]),tgt:[...T]}}
+  }
+  const sp=Math.hypot(vx,vy);diePos=[x,y];showDie();
+  hop+=(Math.min(1,sp/22)-hop)*(1-Math.exp(-14*dtF));
+  const u=fin?Math.min(1,(elapsed-fin.t0)/fin.dur):0,hopR=fin?hop*(1-u*u*(3-2*u)):hop;
+  LIFT.style.transform=`translate3d(0,${(-26*hopR).toFixed(2)}%,0) scale(${(1+.16*hopR).toFixed(4)})`;
+  SHADE.style.transform=`translate3d(${(9+14*hopR).toFixed(2)}%,${(14+16*hopR).toFixed(2)}%,0) scale(${(1+.12*hopR).toFixed(4)})`;
+  DIE.style.transform=cube(val,A[0],A[1],A[2]);
+  if(bounceVol&&now-lastClack>35){lastClack=now;clack(bounceVol,0,bounceFreq)}
+  else if(!fin&&rotAcc>100&&sp>4&&now-lastClack>45){lastClack=now;rotAcc=0;clack(Math.min(.2,.05+sp*.005),0,2300)}
+  if(!fin||u<1){dieRaf=requestAnimationFrame(step)}
+  else{tilt=newTilt;const norm=a=>((a+180)%360+360)%360-180;dieRx=norm(T[0]);dieRy=norm(T[1]);dieZ=0;
+   LIFT.style.transform='';SHADE.style.transform='';DIE.style.transform=cube(val,dieRx,dieRy,0);showDie();
+   clack(.3,0,1300);clack(.13,.055,1900);done&&done()}};
+ dieRaf=requestAnimationFrame(step)};
+const mini=n=>n?`<svg viewBox="0 0 62 62" role="img" aria-label="dernier dé : ${n}"><rect width="62" height="62" rx="12" fill="#fffaf0" stroke="#1d2b3a" stroke-width="3"/>${pips[n].map(i=>`<circle cx="${15+i%3*16}" cy="${15+(i/3|0)*16}" r="7" fill="#1d2b3a"/>`).join('')}</svg>`:'';
+
+const turn=()=>{phase='roll';opts=[];store('envol-game',G);hud();place();park(G.turn);
+ if(bot(G.turn)){say(NAME[G.turn]+' joue');later(()=>roll(),SPD[pref.speed].bot)}else say(NAME[G.turn]+', lancez le dé')};
+const next=()=>{do G.turn=(G.turn+1)%4;while(!G.kind[G.turn]||G.rank.includes(G.turn));turn()};
+// Le résultat est tiré dès le contact du doigt ; l'animation ne fait que l'habiller.
+const roll=(vx,vy)=>{if(phase!=='roll')return;phase='rolling';val=rnd();$('board').classList.remove('ready');clack(.16,0,2400);clack(.11,.045,2000);
+ if(calm.matches){shownFace=val;dieRx=dieRy=dieZ=0;DIE.style.transform=cube(val);showDie();return rolled()}
+ if(vx===undefined){const a=Math.random()*Math.PI*2,f=20+Math.random()*12;vx=Math.cos(a)*f;vy=Math.sin(a)*f}
+ throwDie(vx,vy,()=>rolled())};
+const rolled=()=>{const p=G.turn,S=SPD[pref.speed];seen[p]=val;hud();
+ opts=legal(G.pos,p,val);
+ if(!opts.length){phase='wait';say(`${val} : aucun coup possible`);return later(val===6?turn:next,bot(p)?S.botSkip:S.skip)}
+ if(bot(p)){phase='wait';say(`${NAME[p]} a fait ${val}`);const k=brain(G.kind[p],G.pos,p,val);return later(()=>move(k),S.botPick)}
+ if(new Set(opts.map(k=>G.pos[p][k])).size===1)return move(opts[0]);
+ phase='pick';say(`${val} : choisissez un pion`);place()};
+const move=k=>{phase='move';const p=G.turn,from=G.pos[p][k],start=spot(p,k),S=SPD[pref.speed],res=apply(G.pos,p,k,val);opts=[];
+ const path=[start];for(let r=from<0?0:from+1;r<=res.r;r++)path.push([...cell(p,k,r),1]);path[path.length-1]=spot(p,k);
+ const stepMs=bot(p)?S.botStep:S.step,n=path.length-1,ms=calm.matches?0:Math.max(n*stepMs,bot(p)?260:S.step*2),el=T[p][k],hit=new Map(res.h.map(([q,j])=>[T[q][j],T[q][j].style.transform]));
+ say(`${NAME[p]} avance de ${from<0?'sa maison':val}`.replace('avance de sa maison','quitte la maison'));
+ if(from<0)popOut(); // sortie de maison : humain et robots
+ place();el.style.zIndex=400;
+ if(ms){const f=[{transform:tf(path[0])}];for(let i=1;i<=n;i++){const a=path[i-1],b=path[i];f.push({transform:tf([(a[0]+b[0])/2,(a[1]+b[1])/2-.28,1.12])},{transform:tf(b)})}
+  el.animate(f,{duration:ms});for(const[h,t]of hit)h.animate([{transform:t},{transform:t}],{duration:ms})}
+ for(let i=0;i<n;i++)tone(420+i*35,.03,'triangle',i*ms/n/1000);
+ later(()=>{hud();for(const[h,t]of hit)if(ms)h.animate([{transform:t},{transform:h.style.transform}],{duration:Math.max(bot(p)?260:120,stepMs*3),easing:'ease-in'});
+  if(res.h.length)chomp();if(res.r===56){tone(660,.1);tone(880,.16,'triangle',.08)}
+  const go=()=>{if(G.pos[p].every(r=>r===56)){G.rank.push(p);const left=[0,1,2,3].filter(q=>G.kind[q]&&!G.rank.includes(q));if(left.length<2)return finish(left);return next()}
+  res.again?turn():next()};
+  if(bot(p))later(go,res.h.length?S.botCapture:S.botAfter);else go()},ms)};
+const finish=left=>{phase='over';G.rank.push(...left);store('envol-game',null);hud();place();say('Partie terminée');$('endt').textContent=NAME[G.rank[0]]+' gagne la partie';$('rank').innerHTML=G.rank.map(p=>`<li>${NAME[p]}</li>`).join('');$('end').showModal()};
+const begin=(kind,old)=>{gen++;seen=[];store('envol-kind',kind);G=old||{kind,pos:[0,1,2,3].map(()=>[-1,-1,-1,-1]),turn:kind.findIndex(k=>k===1),rank:[]};if(G.turn<0)G.turn=G.kind.findIndex(k=>k);T.flat().forEach(e=>e.getAnimations().forEach(a=>a.cancel()));turn()};
+
+$('roll').onclick=e=>{if(e.detail===0&&!bot(G.turn))roll()};
+addEventListener('keydown',e=>{if(e.code==='Space'&&!e.repeat&&!e.target.closest('button,select,dialog')&&!document.querySelector('dialog[open]')&&!bot(G.turn)){e.preventDefault();roll()}});
+const boardXY=e=>{const b=$('board').getBoundingClientRect();return[(e.clientX-b.left)/b.width*15,(e.clientY-b.top)/b.height*15,b.width/15]};
+$('stage').addEventListener('pointerdown',e=>{if(e.button||!e.isPrimary)return;
+ if(phase==='roll'&&!bot(G.turn)){const[x,y,u]=boardXY(e);
+  drag={id:e.pointerId,x0:x,y0:y,dx:diePos[0]-x,dy:diePos[1]-y,pts:[{x,y,t:performance.now()}],moved:false};
+  try{$('stage').setPointerCapture(e.pointerId)}catch{}return}
+ if(phase!=='pick'||bot(G.turn))return;const[bx,by]=boardXY(e),x=bx-.5,y=by-.5;
+ let k=-1,d=1.5;for(const o of opts){const s=spot(G.turn,o),q=Math.hypot(s[0]-x,s[1]-y);if(q<d){d=q;k=o}}if(k>=0)move(k)});
+$('stage').addEventListener('pointermove',e=>{if(!drag||e.pointerId!==drag.id)return;const[x,y]=boardXY(e);
+ if(Math.hypot(x-drag.x0,y-drag.y0)>.25)drag.moved=true;
+ if(drag.moved){const B=bounds();diePos=[Math.max(0,Math.min(12.8,x+drag.dx)),Math.max(B.minY,Math.min(B.maxY,y+drag.dy))];showDie();
+  drag.rx=dieRx+(y-drag.y0)*80;drag.ry=dieRy-(x-drag.x0)*80;DIE.style.transform=cube(shownFace,drag.rx,drag.ry,dieZ)}
+ drag.pts.push({x,y,t:performance.now()});if(drag.pts.length>8)drag.pts.shift()});
+const endDrag=e=>{if(!drag||e.pointerId!==drag.id)return;const d=drag;drag=null;
+ if(phase!=='roll'||bot(G.turn)){DIE.style.transform=cube(shownFace,dieRx,dieRy,dieZ);showDie();return}
+ if(!d.moved)return roll(); // simple toucher = lancer au hasard (secours)
+ dieRx=d.rx;dieRy=d.ry; // le lancer repart de l'orientation du doigt, sans saut
+ const now=performance.now(),old=d.pts.find(p=>now-p.t<140)||d.pts[0],last=d.pts[d.pts.length-1];
+ let vx=(last.x-old.x)/Math.max(16,now-old.t)*1000,vy=(last.y-old.y)/Math.max(16,now-old.t)*1000;
+ let sp=Math.hypot(vx,vy);vx*=1.7;vy*=1.7;sp*=1.7; // geste amplifié : lancer franc et rapide
+ if(sp<14){const a=Math.atan2(vy,vx);vx=Math.cos(a)*14;vy=Math.sin(a)*14}
+ if(sp>42){vx*=42/sp;vy*=42/sp}
+ roll(vx,vy)};
+$('stage').addEventListener('pointerup',endDrag);
+$('stage').addEventListener('pointercancel',endDrag);
+const prefs=()=>{store('envol-pref',pref);$('snd').textContent=pref.sound?'Son activé':'Son coupé';$('snd').setAttribute('aria-pressed',pref.sound);};
+$('snd').onclick=()=>{pref.sound=!pref.sound;prefs()};
+const buildRows=vals=>{$('rows').innerHTML=NAME.map((n,p)=>`<div class="row"><span style="--c:${COL[p]}"><span class="ric">${pawn(p,1)}</span><label for="k${p}">${n}</label></span><select id="k${p}"><option value="1">Joueur</option><option value="3">Ordinateur facile</option><option value="4">Ordinateur moyen</option><option value="2">Ordinateur difficile</option><option value="0">Absent</option></select></div>`).join('');
+ if(vals)vals.forEach((v,p)=>$('k'+p).value=v)};
+buildRows();
+let facePlayer=0;
+const refreshFaces=()=>{T.forEach((b,p)=>b.forEach(el=>el.innerHTML=pawn(p)));hud();
+ document.querySelectorAll('#rows .row').forEach((r,p)=>r.querySelector('.ric').innerHTML=pawn(p,1));
+ if($('faces').open)$('facegrid').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',faceOf(facePlayer)===+b.dataset.f))};
+const setFace=(p,i)=>{pref.faces[p]=i;prefs();refreshFaces()};
+const openFaces=p=>{facePlayer=p;$('facet').textContent='Smiley de '+NAME[p];
+ $('facegrid').innerHTML=SMILE.map((_,i)=>`<button type="button" data-f="${i}" aria-pressed="${faceOf(p)===i}" aria-label="${FACE_NAME[i]}" title="${FACE_NAME[i]}">${pawn(p,1,i)}</button>`).join('');
+ $('faces').showModal()};
+$('players').onclick=e=>{const b=e.target.closest('button[data-p]');if(b)openFaces(+b.dataset.p)};
+$('facegrid').onclick=e=>{const b=e.target.closest('button[data-f]');if(b)setFace(facePlayer,+b.dataset.f)};
+$('faceclose').onclick=()=>$('faces').close();
+const picks=()=>[0,1,2,3].map(p=>+$('k'+p).value);
+// « Garder la partie » change qui tient une couleur en cours de jeu ; ajouter ou retirer une couleur demande une nouvelle partie.
+const fit=()=>{const k=picks();$('swap').hidden=phase==='over'||k.some((v,p)=>!v!==!G.kind[p])||k.every((v,p)=>v===G.kind[p]);$('err').textContent=''};
+const setup=()=>{G.kind.forEach((k,p)=>$('k'+p).value=k);fit();$('setup').showModal()};
+$('new').onclick=setup;$('rows').onchange=fit;
+$('setup').querySelector('.quick').onclick=e=>{const q=e.target.dataset.q;if(q){[...q].forEach((v,p)=>$('k'+p).value=v);fit()}};
+$('cancel').onclick=()=>$('setup').close();
+$('swap').onclick=()=>{G.kind=picks();store('envol-kind',G.kind);$('setup').close();
+ if(phase==='roll'){gen++;turn()}else if(phase==='pick'&&bot(G.turn)){hud();move(brain(G.kind[G.turn],G.pos,G.turn,val))}else{store('envol-game',G);hud()}};
+$('start').onclick=()=>{const k=picks();if(k.filter(Boolean).length<2){$('err').textContent='Il faut au moins deux participants.';return}$('setup').close();begin(k)};
+$('again').onclick=()=>{$('end').close();begin(G.kind)};
+$('end').addEventListener('cancel',e=>e.preventDefault());
+const boot=d=>{prefs();$('die').style.transform=cube(6);showDie();const o=d?.pos?d:store('envol-game');const old=o?.pos&&o.rank?o:null;begin(store('envol-kind')||[1,4,4,4],old);if(!old)setup()};
+const hot=window.claude?.hot;hot?.snapshot?.(()=>phase==='over'?{}:G);
+hot?.ready?hot.ready(boot):boot(hot?.data);
+}
+</script>
+
+</body></html>
