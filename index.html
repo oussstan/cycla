@@ -96,23 +96,23 @@ const TRACK=[0,1,2,3].flatMap(n=>Q.map(c=>rot(c,n)));
 const NEST=[[1.6,1.6],[3.4,1.6],[3.4,3.4],[1.6,3.4]];
 const SAFE=a=>a%13===0; // cases colorées de la piste (départ de chaque couleur : 0,13,26,39) : protégées, aucune capture
 const abs=(p,r)=>(r+13*p)%52;
-// position : -1 maison, 0-50 piste, 51-55 couloir, 56 arrivée
+// position : -1 maison, 0-52 piste (52 = retour sur sa case de départ, tour complet), 53-57 couloir, 58 arrivée
 const cell=(p,k,r)=>{if(r<0){const o=[[0,0],[9,0],[9,9],[0,9]][p];return[NEST[k][0]+o[0],NEST[k][1]+o[1]]}
- return r<51?TRACK[abs(p,r)]:rot([r-50,7],p)};
-const target=(r,v)=>r<0?(v===6?0:null):r+v<=56?r+v:null;
-const legal=(pos,p,v)=>[0,1,2,3].filter(k=>pos[p][k]!==56&&target(pos[p][k],v)!==null);
-const hits=(pos,p,r)=>{if(r<0||r>50||SAFE(abs(p,r)))return[];const a=abs(p,r),o=[];
- pos.forEach((b,q)=>q!==p&&b.forEach((s,k)=>{if(s>=0&&s<51&&abs(q,s)===a)o.push([q,k])}));return o};
+ return r<53?TRACK[abs(p,r)]:rot([r-52,7],p)};
+const target=(r,v)=>r<0?(v===6?0:null):r+v<=58?r+v:null;
+const legal=(pos,p,v)=>[0,1,2,3].filter(k=>pos[p][k]!==58&&target(pos[p][k],v)!==null);
+const hits=(pos,p,r)=>{if(r<0||r>52||SAFE(abs(p,r)))return[];const a=abs(p,r),o=[];
+ pos.forEach((b,q)=>q!==p&&b.forEach((s,k)=>{if(s>=0&&s<53&&abs(q,s)===a)o.push([q,k])}));return o};
 const apply=(pos,p,k,v)=>{const r=target(pos[p][k],v),h=hits(pos,p,r);pos[p][k]=r;h.forEach(([q,j])=>pos[q][j]=-1);
  return{r,h,again:v===6||h.length>0}};
-const danger=(pos,p,r)=>{if(r<0||r>50||SAFE(abs(p,r)))return 0;let n=0;
- pos.forEach((b,q)=>q!==p&&b.forEach(s=>{if(s>=0&&s<51){const d=(abs(p,r)-abs(q,s)+52)%52;if(d>0&&d<7&&s+d<51)n++}}));return n};
+const danger=(pos,p,r)=>{if(r<0||r>52||SAFE(abs(p,r)))return 0;let n=0;
+ pos.forEach((b,q)=>q!==p&&b.forEach(s=>{if(s>=0&&s<53){const d=(abs(p,r)-abs(q,s)+52)%52;if(d>0&&d<7&&s+d<53)n++}}));return n};
 const think=(pos,p,v)=>{let best=-1,top=-1e9;for(const k of legal(pos,p,v)){const a=pos[p][k],r=target(a,v);
- let s=r/10+(r===56?45:0)+(a<0?32:0)+(a<51&&r>50?22:0)+(danger(pos,p,a)-danger(pos,p,r))*(8+Math.max(a,0)/3);
- if(r<51&&SAFE(abs(p,r)))s+=10;for(const[q,j]of hits(pos,p,r))s+=40+pos[q][j];if(s>top){top=s;best=k}}return best};
+ let s=r/10+(r===58?45:0)+(a<0?32:0)+(a<53&&r>52?22:0)+(danger(pos,p,a)-danger(pos,p,r))*(8+Math.max(a,0)/3);
+ if(r<53&&SAFE(abs(p,r)))s+=10;for(const[q,j]of hits(pos,p,r))s+=40+pos[q][j];if(s>top){top=s;best=k}}return best};
 // Qui tient une couleur : 0 absent, 1 joueur, 3 ordi facile (au hasard), 4 moyen (attaque sans surveiller ses arrières), 2 difficile (pèse gains et risques)
 const greedy=(pos,p,v)=>{let best=-1,top=-1e9;for(const k of legal(pos,p,v)){const a=pos[p][k],r=target(a,v);
- const s=a/10+(r===56?30:0)+(a<0?25:0)+hits(pos,p,r).length*40+Math.random()*12;if(s>top){top=s;best=k}}return best};
+ const s=a/10+(r===58?30:0)+(a<0?25:0)+hits(pos,p,r).length*40+Math.random()*12;if(s>top){top=s;best=k}}return best};
 const brain=(kind,pos,p,v)=>{if(kind===3){const o=legal(pos,p,v);return o[Math.random()*o.length|0]}return kind===4?greedy(pos,p,v):think(pos,p,v)};
 const rnd=()=>{const b=new Uint8Array(1);do crypto.getRandomValues(b);while(b[0]>251);return b[0]%6+1};
 /*end*/
@@ -150,7 +150,7 @@ $('die').innerHTML=[1,2,3,4,5,6].map(n=>`<svg viewBox="0 0 62 62" style="transfo
 [[0,0],[9,0],[9,9],[0,9]].forEach(([x,y],p)=>{s+=`<rect class="house" data-p="${p}" x="${x+.24}" y="${y+.24}" width="5.52" height="5.52" rx=".45" fill="${COL[p]}"/><rect x="${x+1.08}" y="${y+1.08}" width="3.84" height="3.84" rx=".75" fill="#fff6e2"/>`;
  NEST.forEach(([nx,ny])=>s+=`<circle cx="${x+nx+.5}" cy="${y+ny+.5}" r=".56" fill="${COL[p]}" opacity=".28"/><circle cx="${x+nx+.5}" cy="${y+ny+.5}" r=".56" fill="none" stroke="${DEEP[p]}" stroke-width=".09"/>`)});
 TRACK.forEach(([x,y],i)=>{const st=i%13===0;s+=tile(x,y,st?COL[i/13]:'#eedfbd')});
-for(let p=0;p<4;p++)for(let r=51;r<56;r++){const[x,y]=cell(p,0,r);s+=tile(x,y,COL[p])}
+for(let p=0;p<4;p++)for(let r=53;r<58;r++){const[x,y]=cell(p,0,r);s+=tile(x,y,COL[p])}
 ['6 6L6 9','6 6L9 6','9 6L9 9','6 9L9 9'].forEach((d,p)=>s+=`<path d="M7.5 7.5L${d}Z" fill="${COL[p]}"/>`);
 s+='<circle cx="7.5" cy="7.5" r=".5" fill="#fff6e2"/></svg>';$('board').insertAdjacentHTML('afterbegin',s)}
 const T=[0,1,2,3].map(p=>[0,1,2,3].map(k=>{const b=document.createElement('button');b.className='pawn';b.innerHTML=pawn(p);b.tabIndex=-1;b.setAttribute('aria-label',NAME[p]+' '+(k+1));b.onclick=e=>{if(e.detail===0&&phase==='pick'&&p===G.turn&&opts.includes(k))move(k)};$('board').append(b);return b}));
@@ -201,15 +201,33 @@ const tap=()=>withAudio(()=>{try{const n=ac.currentTime,o=ac.createOscillator(),
  o.connect(g).connect(ac.destination);o.start(n);o.stop(n+.075)}catch{}});
 addEventListener('click',e=>{const b=e.target.closest?.('button,select');if(!b||b.disabled||b.id==='roll'||b.classList.contains('pawn'))return;tap()},true);
 
+// Applaudissements de foule à la victoire : ~90 claquements de mains synthétisés (bruit filtré,
+// instants/fréquences/panoramas aléatoires, densité en cloche) sur un léger fond de foule, ~2,6 s avec fondu.
+const applause=()=>withAudio(()=>{try{const n=ac.currentTime,D=2.6,master=ac.createGain();
+ master.gain.setValueAtTime(.0001,n);master.gain.exponentialRampToValueAtTime(.9,n+.18);
+ master.gain.setValueAtTime(.9,n+D-.9);master.gain.exponentialRampToValueAtTime(.001,n+D);
+ master.connect(ac.destination);
+ const wash=ac.createBuffer(1,ac.sampleRate*D,ac.sampleRate),wd=wash.getChannelData(0);
+ for(let i=0;i<wd.length;i++)wd[i]=Math.random()*2-1;
+ const ws=ac.createBufferSource();ws.buffer=wash;const lp=ac.createBiquadFilter();lp.type='lowpass';lp.frequency.value=750;
+ const wg=ac.createGain();wg.gain.value=.018;ws.connect(lp).connect(wg).connect(master);ws.start(n);ws.stop(n+D);
+ for(let i=0;i<90;i++){const t=n+Math.pow(Math.random(),.8)*(D-.25),env=Math.sin(Math.PI*Math.min(1,(t-n)/D));
+  const src=noiseSrc(),bp=ac.createBiquadFilter(),g=ac.createGain();
+  bp.type='bandpass';bp.frequency.value=1200+Math.random()*1500;bp.Q.value=1.1+Math.random();
+  const v=(.035+Math.random()*.06)*(.35+.65*env);
+  g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+.06+Math.random()*.05);
+  let out=g;if(ac.createStereoPanner){const pan=ac.createStereoPanner();pan.pan.value=Math.random()*1.6-.8;g.connect(pan);out=pan}
+  src.connect(bp).connect(g);out.connect(master);src.start(t);src.stop(t+.13)}}catch{}});
+
 const spot=(p,k)=>{const r=G.pos[p][k],[x,y]=cell(p,k,r);if(r<0)return[x,y,1.25];
  const same=[];G.pos.forEach((b,q)=>G.kind[q]&&b.forEach((s,j)=>{if(s>=0){const c=cell(q,j,s);if(c[0]===x&&c[1]===y)same.push(q*4+j)}}));
  if(same.length<2)return[x,y,1];const a=same.indexOf(p*4+k)/same.length*2*Math.PI+.8;return[x+.24*Math.cos(a),y+.24*Math.sin(a),.72]};
 const tf=([x,y,s])=>`translate(${x*100}%,${y*100}%) scale(${s})`;
 const place=()=>T.forEach((b,p)=>b.forEach((el,k)=>{el.hidden=!G.kind[p];const s=spot(p,k);el.style.transform=tf(s);el.style.zIndex=Math.round(s[1]*10)+10;const c=phase==='pick'&&p===G.turn&&opts.includes(k);el.classList.toggle('can',c);el.tabIndex=c?0:-1}));
 const say=t=>$('msg').textContent=t;
-const prog=p=>Math.round(G.pos[p].reduce((a,r)=>a+(r<0?0:r+1),0)/228*100); // avancement global : maison 0, départ 1, arrivée 57, sur 4 pions
+const prog=p=>Math.round(G.pos[p].reduce((a,r)=>a+(r<0?0:r+1),0)/236*100); // avancement global : maison 0, départ 1, arrivée 59, sur 4 pions
 const GLOW=[[0,0],[9,0],[9,9],[0,9]].map(([x,y],p)=>{const d=document.createElement('div');d.className='hglow';d.dataset.p=p;d.style.left=(x+.24)/15*100+'%';d.style.top=(y+.24)/15*100+'%';d.style.setProperty('--c',COL[p]);d.style.setProperty('--dc',DEEP[p]);$('board').append(d);return d});
-const hud=()=>{$('players').innerHTML=NAME.map((n,p)=>`<button type="button" class="pl ${G.kind[p]?p===G.turn?'on':'':'off'}" data-p="${p}" title="Choisir le smiley de ${n}" aria-label="Choisir le smiley de ${n}" style="--c:${COL[p]}"><b>${pawn(p,1)}${n}</b>${KIND[G.kind[p]]}<i>${G.kind[p]?G.pos[p].filter(r=>r===56).length+'/4 · '+prog(p)+' %'+mini(seen[p]):''}</i></button>`).join('');
+const hud=()=>{$('players').innerHTML=NAME.map((n,p)=>`<button type="button" class="pl ${G.kind[p]?p===G.turn?'on':'':'off'}" data-p="${p}" title="Choisir le smiley de ${n}" aria-label="Choisir le smiley de ${n}" style="--c:${COL[p]}"><b>${pawn(p,1)}${n}</b>${KIND[G.kind[p]]}<i>${G.kind[p]?G.pos[p].filter(r=>r===58).length+'/4 · '+prog(p)+' %'+mini(seen[p]):''}</i></button>`).join('');
  const gt=phase==='over'?-1:G.turn;GLOW.forEach(el=>el.classList.toggle('on',+el.dataset.p===gt))
  for(const i of['tray','board'])$(i).style.setProperty('--c',COL[G.turn]);
  const r=phase==='roll'&&!bot(G.turn);$('board').classList.toggle('ready',r);$('stage').classList.toggle('ready',r);$('roll').tabIndex=r?0:-1};
@@ -304,12 +322,12 @@ const move=k=>{phase='move';const p=G.turn,from=G.pos[p][k],start=spot(p,k),S=SP
  for(let i=0;i<n;i++)tone(420+i*35,.03,'triangle',i*ms/n/1000);
  later(()=>{hud();const cap=res.h.length>0; // capture : petit temps savouré, vol de la victime ralenti + pause avant de rejouer
   for(const[h,t]of hit)if(ms)h.animate([{transform:t},{transform:h.style.transform}],{duration:Math.max(bot(p)?260:120,stepMs*3)+(cap?350:0),easing:'ease-in'});
-  if(cap)chomp();if(res.r===56){tone(660,.1);tone(880,.16,'triangle',.08)}
-  const go=()=>{if(G.pos[p].every(r=>r===56)){G.rank.push(p);const left=[0,1,2,3].filter(q=>G.kind[q]&&!G.rank.includes(q));if(left.length<2)return finish(left);return next()}
+  if(cap)chomp();if(res.r===58){tone(660,.1);tone(880,.16,'triangle',.08)}
+  const go=()=>{if(G.pos[p].every(r=>r===58)){if(!G.rank.length)applause();G.rank.push(p);const left=[0,1,2,3].filter(q=>G.kind[q]&&!G.rank.includes(q));if(left.length<2)return finish(left);return next()}
   res.again?turn():next()};
   if(cap)later(go,bot(p)?S.botCapture+750:850);else if(bot(p))later(go,S.botAfter);else go()},ms)};
 const finish=left=>{phase='over';G.rank.push(...left);store('envol-game',null);hud();place();say('Partie terminée');$('endt').textContent=NAME[G.rank[0]]+' gagne la partie';$('rank').innerHTML=G.rank.map(p=>`<li>${NAME[p]}</li>`).join('');$('end').showModal()};
-const begin=(kind,old)=>{gen++;seen=[];store('envol-kind',kind);G=old||{kind,pos:[0,1,2,3].map(()=>[-1,-1,-1,-1]),turn:kind.findIndex(k=>k===1),rank:[]};if(G.turn<0)G.turn=G.kind.findIndex(k=>k);T.flat().forEach(e=>e.getAnimations().forEach(a=>a.cancel()));turn()};
+const begin=(kind,old)=>{gen++;seen=[];store('envol-kind',kind);G=old||{v:2,kind,pos:[0,1,2,3].map(()=>[-1,-1,-1,-1]),turn:kind.findIndex(k=>k===1),rank:[]};if(G.v!==2){G.pos=G.pos.map(b=>b.map(r=>r>=51?r+2:r));G.v=2}if(G.turn<0)G.turn=G.kind.findIndex(k=>k);T.flat().forEach(e=>e.getAnimations().forEach(a=>a.cancel()));turn()};
 
 $('roll').onclick=e=>{if(e.detail===0&&!bot(G.turn))roll()};
 addEventListener('keydown',e=>{if(e.code==='Space'&&!e.repeat&&!e.target.closest('button,select,dialog')&&!document.querySelector('dialog[open]')&&!bot(G.turn)){e.preventDefault();roll()}});
