@@ -8,13 +8,14 @@
 <style>
 :root{color-scheme:dark;padding:0;--sky:#143f5e;--panel:#0e2e47;--ink:#fff8ea;--soft:#c6dbe6;--cream:#fff6e2;--dark:#1d2b3a}
 *{box-sizing:border-box;min-width:0}
-html,body{height:100%}
+html,body{height:100%;margin:0;padding:0}
 body{margin:0;background:var(--sky);color:var(--ink);font:500 16px/1.4 ui-rounded,"SF Pro Rounded","Trebuchet MS",system-ui,sans-serif;overflow:hidden;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent;touch-action:none;overscroll-behavior:none;-webkit-text-size-adjust:100%}
 #scene{position:fixed;inset:0;width:100%;height:100%;z-index:-1}
 button{font:inherit;color:inherit;border:0;cursor:pointer;touch-action:manipulation}
 :focus-visible{outline:3px solid #fff;outline-offset:3px}
 #app{height:100dvh;display:grid;grid-template:auto auto minmax(0,1fr) auto/minmax(0,1fr);gap:8px;padding-top:max(8px,env(safe-area-inset-top,0px));padding-bottom:max(8px,env(safe-area-inset-bottom,0px));padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));max-width:1180px;margin:auto}
-@media(display-mode:standalone){#app{height:100dvh;padding-top:max(8px,calc(env(safe-area-inset-top,0px) + 4px));padding-bottom:max(10px,calc(env(safe-area-inset-bottom,0px) + 6px))}}
+@media(display-mode:standalone){#app{position:fixed;inset:0;height:auto;padding-top:max(8px,calc(env(safe-area-inset-top,0px) + 4px));padding-bottom:max(10px,calc(env(safe-area-inset-bottom,0px) + 6px))}}
+.standalone #app{position:fixed;inset:0;height:auto;padding-top:max(8px,calc(env(safe-area-inset-top,0px) + 4px));padding-bottom:max(10px,calc(env(safe-area-inset-bottom,0px) + 6px))}
 header{display:flex;align-items:center;gap:8px}
 h1{font-size:28px;line-height:1.05;font-weight:600;margin:0 auto 0 0;display:flex;align-items:center;gap:8px}.logo{width:30px;height:30px;flex:none;display:block}
 .btn{white-space:nowrap;min-height:48px;min-width:48px;padding:0 16px;border-radius:22px;background:var(--panel)}
@@ -85,6 +86,7 @@ dialog ol{padding-left:24px;font-size:18px}
 }
 @media(prefers-reduced-motion:reduce){.pawn.can svg{animation:none}.hglow.on{animation:none;opacity:.6}}
 </style>
+<script>if(navigator.standalone||matchMedia('(display-mode: standalone)').matches)document.documentElement.classList.add('standalone')</script>
 </head><body>
 <svg id="scene" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
 <rect width="100" height="100" fill="#143f5e"/><path d="M0 58Q20 46 42 57T100 50V100H0Z" fill="#1b5272"/><path d="M0 74Q26 60 55 73T100 67V100H0Z" fill="#236680"/><path d="M0 89Q30 79 62 88T100 84V100H0Z" fill="#17495f"/></svg>
@@ -534,7 +536,12 @@ hot?.ready?hot.ready(boot):boot(hot?.data);
 <script>
 // Hors ligne : le service worker met le jeu en cache pour l'icône de l'écran d'accueil.
 if('serviceWorker' in navigator&&location.protocol==='https:'){
- addEventListener('load',()=>{navigator.serviceWorker.register('sw.js').then(r=>r.update()).catch(()=>{})});
+ let refreshing=false;
+ navigator.serviceWorker.addEventListener('controllerchange',()=>{if(refreshing)return;refreshing=true;location.reload()});
+ const check=()=>navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>r.update()).catch(()=>{});
+ addEventListener('load',check);
+ document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')check()});
+ addEventListener('pageshow',check);
 }
 </script>
 </body></html>
