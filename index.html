@@ -250,9 +250,16 @@ const park=()=>{still();const B=bounds();diePos[1]=Math.max(B.minY,Math.min(B.ma
 // l'orientation du doigt ; une correction douce (filtrée) vise l'orientation du résultat tiré, puis
 // une pose finale en courbe de Hermite (vitesse angulaire initiale conservée, arrivée à vitesse nulle).
 // Physique en sous-pas de 1/240 s, friction exponentielle exacte : identique à 30, 60 ou 120 Hz.
-const throwDie=(vx,vy,done)=>{still();const g=gen,B=bounds();let[x,y]=diePos,last=performance.now();
+const throwDie=(vx,vy,done,swipe)=>{still();const g=gen,B=bounds();let[x,y]=diePos,last=performance.now();
  const FR=4.4,TUMB=110,STEER=2.6; // friction et culbute inchangées : lancer franc, posé en ~0,5 à 0,7 s
- const slow=Math.random()<.5?1:1.3; // un lancer sur deux environ : même trajectoire, durée allongée de ~30 %
+ // Durée proportionnelle au geste : balayage doux = roule moins longtemps, balayage fort/long = plus longtemps.
+ // Vitesse (14→42 u/s) pour 80 %, distance du doigt (0,5→5,5 cases) pour 20 %, lissage smoothstep,
+ // facteur borné 0,75→1,45 (geste moyen ≈ 1). Toucher/robot : force tirée (20→32) → facteur varié ~0,83→1,23.
+ const clamp01=v=>Math.max(0,Math.min(1,v)),sp0=Math.hypot(vx,vy);
+ let tF=clamp01((sp0-14)/28);
+ if(swipe)tF=.8*tF+.2*clamp01((swipe.dist-.5)/5);
+ const swipeF=.75+.7*(tF*tF*(3-2*tF));
+ const slow=(Math.random()<.5?1:1.3)*swipeF; // × alternance aléatoire 1 / 1,3 conservée
  const newTilt=Math.random()*30-15,dTilt=newTilt-tilt;
  // Bascule dans le repère du résultat sans aucun saut visuel (angles compensés), puis visée du résultat.
  let A=[dieRx+FACE[shownFace][0]-FACE[val][0],dieRy+FACE[shownFace][1]-FACE[val][1],dieZ];
@@ -301,10 +308,10 @@ const turn=()=>{phase='roll';opts=[];store('envol-game',G);hud();place();park(G.
  if(bot(G.turn)){say(NAME[G.turn]+' joue');later(()=>roll(),SPD[pref.speed].bot)}else say(NAME[G.turn]+', lancez le dé')};
 const next=()=>{do G.turn=(G.turn+1)%4;while(!G.kind[G.turn]||G.rank.includes(G.turn));turn()};
 // Le résultat est tiré dès le contact du doigt ; l'animation ne fait que l'habiller.
-const roll=(vx,vy)=>{if(phase!=='roll')return;phase='rolling';val=rnd();$('board').classList.remove('ready');clack(.16,0,2400);clack(.11,.045,2000);
+const roll=(vx,vy,swipe)=>{if(phase!=='roll')return;phase='rolling';val=rnd();$('board').classList.remove('ready');clack(.16,0,2400);clack(.11,.045,2000);
  if(calm.matches){shownFace=val;dieRx=dieRy=dieZ=0;DIE.style.transform=cube(val);showDie();return rolled()}
  if(vx===undefined){const a=Math.random()*Math.PI*2,f=20+Math.random()*12;vx=Math.cos(a)*f;vy=Math.sin(a)*f}
- throwDie(vx,vy,()=>rolled())};
+ throwDie(vx,vy,()=>rolled(),swipe)};
 const rolled=()=>{const p=G.turn,S=SPD[pref.speed];seen[p]=val;hud();
  opts=legal(G.pos,p,val);
  if(!opts.length){phase='wait';say(`${val} : aucun coup possible`);return later(val===6?turn:next,bot(p)?S.botSkip:S.skip)}
@@ -352,7 +359,7 @@ const endDrag=e=>{if(!drag||e.pointerId!==drag.id)return;const d=drag;drag=null;
  let sp=Math.hypot(vx,vy);vx*=1.7;vy*=1.7;sp*=1.7; // geste amplifié : lancer franc et rapide
  if(sp<14){const a=Math.atan2(vy,vx);vx=Math.cos(a)*14;vy=Math.sin(a)*14}
  if(sp>42){vx*=42/sp;vy*=42/sp}
- roll(vx,vy)};
+ roll(vx,vy,{dist:Math.hypot(last.x-d.x0,last.y-d.y0)})}; // distance du geste → durée du roulement
 $('stage').addEventListener('pointerup',endDrag);
 $('stage').addEventListener('pointercancel',endDrag);
 const prefs=()=>{store('envol-pref',pref);$('snd').textContent=pref.sound?'Son activé':'Son coupé';$('snd').setAttribute('aria-pressed',pref.sound);};
