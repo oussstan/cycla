@@ -211,7 +211,7 @@ const DEFAULT_COLORS=[0,4,2,6]; // Rouge, Vert, Jaune, Bleu (ordre des emplaceme
 const palOf=p=>PALETTE[pref.colors[p]],colOf=p=>palOf(p).c,deepOf=p=>palOf(p).d,nameOf=p=>palOf(p).name;
 const ORDER=[1,0,3,2]; // tours dans le sens horaire selon les côtés actuels : Vert -> Rouge -> Bleu -> Jaune -> Vert…
 const starter=kind=>{const a=ORDER.filter(p=>kind[p]);return a[Math.random()*a.length|0]}; // couleur active au hasard pour commencer chaque nouvelle partie
-const SPD=[{die:150,step:33,bot:650,skip:140,botStep:106,botPick:550,botSkip:750,botAfter:450,botCapture:800}]; // dé à vitesse maximale ; rythme de l'ordinateur plus lent et lisible
+const SPD=[{die:150,step:66,bot:650,skip:140,botStep:212,botPick:550,botSkip:750,botAfter:450,botCapture:800}]; // dé à vitesse maximale ; rythme de l'ordinateur plus lent et lisible
 const KIND=['Absent','Joueur','Difficile','Facile','Moyen'],bot=p=>G.kind[p]>1;
 const calm=matchMedia('(prefers-reduced-motion: reduce)');
 const store=(k,v)=>{try{if(v===undefined)return JSON.parse(localStorage.getItem(k));localStorage.setItem(k,JSON.stringify(v))}catch{return null}};
