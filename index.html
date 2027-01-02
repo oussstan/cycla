@@ -1,6 +1,6 @@
 <!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>Cycla</title>
-<meta name="application-name" content="Cycla"><meta name="apple-mobile-web-app-title" content="Cycla"><link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20viewBox%3D%220%200%2064%2064%22%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%3E%3Crect%20x%3D%223%22%20y%3D%223%22%20width%3D%2258%22%20height%3D%2258%22%20rx%3D%2215%22%20fill%3D%22%23fff6e2%22%2F%3E%3Ccircle%20cx%3D%2220%22%20cy%3D%2220%22%20r%3D%227%22%20fill%3D%22%23e63946%22%2F%3E%3Ccircle%20cx%3D%2244%22%20cy%3D%2220%22%20r%3D%227%22%20fill%3D%22%2327ae60%22%2F%3E%3Ccircle%20cx%3D%2220%22%20cy%3D%2244%22%20r%3D%227%22%20fill%3D%22%23f4b942%22%2F%3E%3Ccircle%20cx%3D%2244%22%20cy%3D%2244%22%20r%3D%227%22%20fill%3D%22%232f80ed%22%2F%3E%3Cpath%20d%3D%22M24%2034q8%207%2016%200%22%20fill%3D%22none%22%20stroke%3D%22%231d2b3a%22%20stroke-width%3D%224%22%20stroke-linecap%3D%22round%22%2F%3E%3C%2Fsvg%3E"><link rel="apple-touch-icon" sizes="180x180" href="/cycla/cycla-icon.png"><link rel="apple-touch-icon-precomposed" sizes="180x180" href="/cycla/cycla-icon.png"><link rel="icon" type="image/png" sizes="180x180" href="/cycla/cycla-icon.png"><link rel="manifest" href="/cycla/manifest.webmanifest">
+<meta name="application-name" content="Cycla"><meta name="apple-mobile-web-app-title" content="Cycla"><link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20viewBox%3D%220%200%2064%2064%22%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%3E%3Crect%20x%3D%223%22%20y%3D%223%22%20width%3D%2258%22%20height%3D%2258%22%20rx%3D%2215%22%20fill%3D%22%23fff6e2%22%2F%3E%3Ccircle%20cx%3D%2220%22%20cy%3D%2220%22%20r%3D%227%22%20fill%3D%22%23e63946%22%2F%3E%3Ccircle%20cx%3D%2244%22%20cy%3D%2220%22%20r%3D%227%22%20fill%3D%22%2327ae60%22%2F%3E%3Ccircle%20cx%3D%2220%22%20cy%3D%2244%22%20r%3D%227%22%20fill%3D%22%23f4b942%22%2F%3E%3Ccircle%20cx%3D%2244%22%20cy%3D%2244%22%20r%3D%227%22%20fill%3D%22%232f80ed%22%2F%3E%3Cpath%20d%3D%22M24%2034q8%207%2016%200%22%20fill%3D%22none%22%20stroke%3D%22%231d2b3a%22%20stroke-width%3D%224%22%20stroke-linecap%3D%22round%22%2F%3E%3C%2Fsvg%3E"><link rel="apple-touch-icon" sizes="180x180" href="cycla-icon.png"><link rel="apple-touch-icon-precomposed" sizes="180x180" href="cycla-icon.png"><link rel="icon" type="image/png" sizes="180x180" href="cycla-icon.png"><link rel="manifest" href="manifest.webmanifest">
 <meta name="claude:search" content="Cycla, a playable ludo board game in French for two to four players. Each colour is a person on the shared screen or a computer player with three difficulty levels. Smiling pawns race around a cross-shaped board; each player picks a smiley and one of twelve distinct colours (red, green, yellow and blue by default). Two game modes chosen before a new game: Standard (standard rules) and Capture (captures are mandatory). Swipe the die fast across the board; it stays where it lands. Also called parchis, pachisi, petits chevaux, dice race game.">
 <meta name="claude:viewport-fit-sides" content="cover">
 <meta name="theme-color" content="#143f5e"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -180,7 +180,7 @@ const legal=(pos,p,v)=>[0,1,2,3].filter(k=>pos[p][k]!==58&&target(pos[p][k],v)!=
 const hits=(pos,p,r)=>{if(r<0||r>52||SAFE(abs(p,r)))return[];const a=abs(p,r),o=[];
  pos.forEach((b,q)=>q!==p&&b.forEach((s,k)=>{if(s>=0&&s<53&&abs(q,s)===a)o.push([q,k])}));return o};
 // Coups jouables : en mode Capture, si un coup légal capture, seuls les coups
-// qui capturent sont jouables (humain et ordinateur) ; sinon tous les coups légaux.
+// qui capturent sont jouables (humain et bot) ; sinon tous les coups légaux.
 const moves=(pos,p,v,mode)=>{const o=legal(pos,p,v);if(mode!=='capture')return o;
  const c=o.filter(k=>hits(pos,p,target(pos[p][k],v)).length>0);return c.length?c:o};
 const apply=(pos,p,k,v)=>{const r=target(pos[p][k],v),h=hits(pos,p,r);pos[p][k]=r;h.forEach(([q,j])=>pos[q][j]=-1);
@@ -211,7 +211,7 @@ const DEFAULT_COLORS=[0,4,2,6]; // Rouge, Vert, Jaune, Bleu (ordre des emplaceme
 const palOf=p=>PALETTE[pref.colors[p]],colOf=p=>palOf(p).c,deepOf=p=>palOf(p).d,nameOf=p=>palOf(p).name;
 const ORDER=[1,0,3,2]; // tours dans le sens horaire selon les côtés actuels : Vert -> Rouge -> Bleu -> Jaune -> Vert…
 const starter=kind=>{const a=ORDER.filter(p=>kind[p]);return a[Math.random()*a.length|0]}; // couleur active au hasard pour commencer chaque nouvelle partie
-const SPD=[{die:150,step:44,bot:650,skip:140,botStep:141,botPick:550,botSkip:750,botAfter:450,botCapture:800}]; // dé à vitesse maximale ; rythme de l'ordinateur plus lent et lisible
+const SPD=[{die:150,step:44,bot:650,skip:140,botStep:141,botPick:550,botSkip:750,botAfter:450,botCapture:800}]; // dé à vitesse maximale ; rythme de l'bot plus lent et lisible
 const KIND=['Absent','Joueur','Difficile','Facile','Moyen'],bot=p=>G.kind[p]>1;
 const calm=matchMedia('(prefers-reduced-motion: reduce)');
 const store=(k,v)=>{try{if(v===undefined)return JSON.parse(localStorage.getItem(k));localStorage.setItem(k,JSON.stringify(v))}catch{return null}};
@@ -227,6 +227,7 @@ if(!['ocean','nuit','sable','lavande','foret','crepuscule','clair','aube'].inclu
 if(!['classique','bois','marbre','pastel','nuit','neon','ardoise','bambou'].includes(pref.board))pref.board='classique';
 const faceOf=p=>pref.faces[p]; // toujours le plus rapide, même si un ancien réglage lent est enregistré
 let G,seen=[],phase='',val=0,gen=0,opts=[];
+window.__online={active:false,me:-1,applying:false,sendRoll(){},sendMove(){},onLocalDone(){}};const ON=window.__online;
 const later=(f,ms)=>{const g=gen;setTimeout(()=>g===gen&&f(),ms)};
 
 const tile=(x,y,f)=>`<rect x="${x+.05}" y="${y+.05}" width=".9" height=".9" rx=".22" fill="${f}"/>`;
@@ -485,7 +486,7 @@ const place=()=>{const info=frozen||safeInfo();
 const say=t=>$('msg').textContent=t;
 const prog=p=>Math.round(G.pos[p].reduce((a,r)=>a+(r<0?0:r+1),0)/236*100); // avancement global : maison 0, départ 1, arrivée 59, sur 4 pions
 const GLOW=[0,1,2,3].map(p=>{const[x,y]=[[0,0],[9,0],[9,9],[0,9]][SLOT[p]];const d=document.createElement('div');d.className='hglow';d.dataset.p=p;d.style.left=(x+.24)/15*100+'%';d.style.top=(y+.24)/15*100+'%';d.style.setProperty('--c',colOf(p));d.style.setProperty('--dc',deepOf(p));$('board').append(d);return d});
-const hud=()=>{$('ms').textContent=(G.mode==='capture'?'Mode Capture — capture obligatoire · ':'Mode Standard · ')+'Balayez le dé du doigt pour le lancer';$('players').innerHTML=[0,1,2,3].map(p=>{const n=nameOf(p);return `<button type="button" class="pl ${G.kind[p]?p===G.turn?'on':'':'off'}" data-p="${p}" title="Choisir le smiley et la couleur de ${n}" aria-label="Choisir le smiley et la couleur de ${n}" style="--c:${colOf(p)}"><b>${pawn(p,1)}${n}</b>${KIND[G.kind[p]]}<i>${G.kind[p]?'<span><span class="cnt">'+G.pos[p].filter(r=>r===58).length+'/4</span> <span class="pct">'+prog(p)+' %</span></span>'+mini(seen[p],p):''}</i></button>`}).join('');
+const hud=()=>{$('ms').textContent=(G.mode==='capture'?'Mode Capture — capture obligatoire · ':'Mode Standard · ')+'Balayez le dé du doigt pour le lancer';$('players').innerHTML=ORDER.map(p=>{const n=nameOf(p);return `<button type="button" class="pl ${G.kind[p]?p===G.turn?'on':'':'off'}" data-p="${p}" title="Choisir le smiley et la couleur de ${n}" aria-label="Choisir le smiley et la couleur de ${n}" style="--c:${colOf(p)}"><b>${pawn(p,1)}${n}</b>${KIND[G.kind[p]]}<i>${G.kind[p]?'<span><span class="cnt">'+G.pos[p].filter(r=>r===58).length+'/4</span> <span class="pct">'+prog(p)+' %</span></span>'+mini(seen[p],p):''}</i></button>`}).join('');
  const gt=phase==='over'?-1:G.turn;GLOW.forEach(el=>{const p=+el.dataset.p;el.style.setProperty('--c',colOf(p));el.style.setProperty('--dc',deepOf(p));el.classList.toggle('on',p===gt)})
  for(const i of['tray','board'])$(i).style.setProperty('--c',colOf(G.turn));const dieEl=$('die');dieEl.style.setProperty('--pip',colOf(G.turn));dieEl.style.setProperty('--pip-edge',deepOf(G.turn));
  const r=phase==='roll'&&!bot(G.turn);$('board').classList.toggle('ready',r);$('stage').classList.toggle('ready',r);$('roll').tabIndex=r?0:-1};
@@ -530,6 +531,7 @@ const throwDie=(vx,vy,done,swipe)=>{still();const g=gen,B=bounds();let[x,y]=dieP
    if(!best||d<best[0])best=[d,tx,ty]}
   T=[best[1],best[2],dTilt+360*Math.round((P[2]-dTilt)/360)]};
  aim();
+ window.__dieRetarget=nv=>{if(nv===val)return;A[0]+=FACE[val][0]-FACE[nv][0];A[1]+=FACE[val][1]-FACE[nv][1];val=nv;shownFace=nv;aim();if(fin)fin.tgt=[...T]};
  const step=now=>{if(g!==gen)return;const dtF=Math.min(.05,Math.max(0,(now-last)/1000))/slow;last=now;
   const n=Math.max(1,Math.ceil(dtF/(1/240))),h=dtF/n;let bounceVol=0,bouncePitch=205,settle=false;
   for(let s=0;s<n;s++){elapsed+=h;let fric=(3.4+5*Math.exp(-Math.hypot(vx,vy)/6))*1.2; // roule franchement au début, freinage franc sur les dernières culbutes (durée totale ~conservée)
@@ -610,17 +612,17 @@ $('chooser').onclick=e=>{const b=e.target.closest('button[data-k]');if(!b)return
  if(k>=0&&phase==='pick'&&opts.includes(k))move(k);else if(phase==='pick')say(val+' : choisissez un pion')};
 
 const turn=()=>{closeChooser();phase='roll';opts=[];store('envol-game',G);hud();place();park(G.turn);
- if(bot(G.turn)){say(nameOf(G.turn)+' joue');later(()=>roll(),SPD[pref.speed].bot)}else say(nameOf(G.turn)+', lancez le dé')};
+ if(ON.active){say(G.turn===ON.me?nameOf(G.turn)+', lancez le dé':nameOf(G.turn)+' joue')}else if(bot(G.turn)){say(nameOf(G.turn)+' joue');later(()=>roll(),SPD[pref.speed].bot)}else say(nameOf(G.turn)+', lancez le dé')};
 const next=()=>{let i=ORDER.indexOf(G.turn);do{i=(i+1)%4;G.turn=ORDER[i]}while(!G.kind[G.turn]||G.rank.includes(G.turn));turn()}; // sens horaire, en sautant absents et déjà classés
 // Le résultat est tiré dès le contact du doigt ; l'animation ne fait que l'habiller.
-const roll=(vx,vy,swipe)=>{if(phase!=='roll')return;phase='rolling';val=rnd();$('board').classList.remove('ready');clack(.07,0,195); // un seul toc doux au départ, calé sur le geste ; la suite suit le roulement
+const roll=(vx,vy,swipe)=>{if(phase!=='roll')return;if(ON.active&&G.turn!==ON.me)return;phase='rolling';val=rnd();if(ON.active)ON.sendRoll(vx,vy,swipe);$('board').classList.remove('ready');clack(.07,0,195); // un seul toc doux au départ, calé sur le geste ; la suite suit le roulement
  if(calm.matches){shownFace=val;dieRx=dieRy=dieZ=0;DIE.style.transform=cube(val);showDie();return rolled()}
  if(vx===undefined){const a=Math.random()*Math.PI*2,f=20+Math.random()*12;vx=Math.cos(a)*f;vy=Math.sin(a)*f}
  throwDie(vx,vy,()=>rolled(),swipe)};
-const rolled=()=>{const p=G.turn,S=SPD[pref.speed];seen[p]=val;G.stats[p][val-1]++;store('envol-game',G);hud(); // chaque lancer compté une fois le dé posé, humain comme ordinateur
+const rolled=()=>{const p=G.turn,S=SPD[pref.speed];seen[p]=val;G.stats[p][val-1]++;store('envol-game',G);hud(); // chaque lancer compté une fois le dé posé, humain comme bot
  opts=moves(G.pos,p,val,G.mode); // en mode Capture, opts ne contient que les coups qui capturent dès qu'il y en a
  const forced=G.mode==='capture'&&opts.some(k=>hits(G.pos,p,target(G.pos[p][k],val)).length>0);
- if(!opts.length){phase='wait';say(`${val} : aucun coup possible`);return later(val===6?turn:next,bot(p)?S.botSkip:S.skip)}
+ if(!opts.length){phase='wait';say(`${val} : aucun coup possible`);if(ON.active)return;return later(val===6?turn:next,bot(p)?S.botSkip:S.skip)}
  if(bot(p)){phase='wait';say(`${nameOf(p)} a fait ${val}`);const k=brain(G.kind[p],G.pos,p,val,G.mode);return later(()=>move(k),S.botPick)}
  // Coup automatique seulement s'il n'y a qu'un coup, ou (hors capture forcée) que des pions
  // interchangeables au même endroit. En capture forcée avec plusieurs captures possibles —
@@ -628,7 +630,7 @@ const rolled=()=>{const p=G.turn,S=SPD[pref.speed];seen[p]=val;G.stats[p][val-1]
  // de ses pions captureurs jouer, et seuls ceux-là sont surlignés et touchables (opts).
  if(opts.length===1||(!forced&&new Set(opts.map(k=>G.pos[p][k])).size===1))return move(opts[0]);
  phase='pick';say(forced?`${val} : capture obligatoire, choisissez un pion`:`${val} : choisissez un pion`);place()};
-const move=k=>{closeChooser();phase='move';const p=G.turn,from=G.pos[p][k],start=spot(p,k),S=SPD[pref.speed];
+const move=k=>{if(ON.active&&!ON.applying){if(G.turn===ON.me){phase='wait';ON.sendMove(k)}else phase='wait';return}closeChooser();phase='move';const p=G.turn,from=G.pos[p][k],start=spot(p,k),S=SPD[pref.speed];
  frozen=safeInfo(); // affichage des cases protégées gelé pendant le trajet
  const res=apply(G.pos,p,k,val);opts=[];
  if(from>=0&&from<=52&&SAFE(abs(p,from))){ // le pion quitte une case protégée : ceux qui restent
@@ -648,7 +650,7 @@ const move=k=>{closeChooser();phase='move';const p=G.turn,from=G.pos[p][k],start
   frozen=null;place();hud();const cap=res.h.length>0; // capture : petit temps savouré, vol de la victime ralenti + pause avant de rejouer
   for(const[h,t]of hit)if(ms)h.animate([{transform:t},{transform:h.style.transform}],{duration:Math.max(bot(p)?260:120,(bot(p)?212:66)*3)+(cap?350:0),easing:'ease-in'});
   if(cap)pet();if(res.r===58){tone(660,.1);tone(880,.16,'triangle',.08)}
-  const go=()=>{if(G.pos[p].every(r=>r===58)){if(!G.rank.length)applause();G.rank.push(p);const left=[0,1,2,3].filter(q=>G.kind[q]&&!G.rank.includes(q));if(left.length<2)return finish(left);return next()}
+  const go=()=>{if(ON.active){ON.applying=false;phase='wait';return}if(G.pos[p].every(r=>r===58)){if(!G.rank.length)applause();G.rank.push(p);const left=[0,1,2,3].filter(q=>G.kind[q]&&!G.rank.includes(q));if(left.length<2)return finish(left);return next()}
   res.again?turn():next()};
   if(cap)later(go,bot(p)?S.botCapture+750:850);else if(bot(p))later(go,S.botAfter);else go()},ms)};
 const finish=left=>{phase='over';G.rank.push(...left);store('envol-game',null);hud();place();say('Partie terminée');$('endt').textContent=nameOf(G.rank[0])+' gagne la partie';$('rank').innerHTML=G.rank.map(p=>`<li>${nameOf(p)}</li>`).join('');$('end').showModal()};
@@ -707,13 +709,13 @@ $('themesbtn').onclick=()=>{closeChooser();$('themes').showModal()};
 $('themeclose').onclick=()=>$('themes').close();
 const statDie=n=>`<svg class="sdie" viewBox="0 0 62 62" role="img" aria-label="Dé : ${n}"><rect x="2" y="2" width="58" height="58" rx="12" fill="#fffaf0" stroke="#1d2b3a" stroke-width="3"/>${pips[n].map(i=>`<circle cx="${15+i%3*16}" cy="${15+(i/3|0)*16}" r="${n===1?8:6.4}" fill="#1d2b3a"/>`).join('')}</svg>`;
 // Joueurs de la partie en cours en colonnes (smiley, couleur et nom actuels), faces 1 à 6 en lignes.
-const renderStats=()=>{const ps=[0,1,2,3].filter(p=>G.kind[p]),players=ps.length?ps:[0,1,2,3];
+const renderStats=()=>{const ps=ORDER.filter(p=>G.kind[p]),players=ps.length?ps:[0,1,2,3];
  $('statsbody').innerHTML=`<table id="statstable"><thead><tr><th scope="col"><span class="sr-only">Dé</span></th>${players.map(p=>`<th scope="col"><span class="splayer" style="--c:${colOf(p)}">${pawn(p,1)}<span>${nameOf(p)}</span></span></th>`).join('')}</tr></thead><tbody>${[1,2,3,4,5,6].map(n=>`<tr><th scope="row">${statDie(n)}</th>${players.map(p=>{const v=G.stats[p][n-1];return `<td class="${v?'':'zero'}">${v}</td>`}).join('')}</tr>`).join('')}</tbody><tfoot><tr><th scope="row">Total</th>${players.map(p=>`<td>${G.stats[p].reduce((a,v)=>a+v,0)}</td>`).join('')}</tr></tfoot></table>`};
 $('statsbtn').onclick=()=>{closeChooser();renderStats();$('stats').showModal()};
 $('statsclose').onclick=()=>$('stats').close();
 const prefs=()=>{store('envol-pref',pref);$('snd').textContent=pref.sound?'Son activé':'Son coupé';$('snd').setAttribute('aria-pressed',pref.sound);};
 $('snd').onclick=()=>{pref.sound=!pref.sound;prefs();if(pref.sound){ensureAudio(true,true);tone(880,.08,'triangle',.02)}};
-const buildRows=vals=>{$('rows').innerHTML=[0,1,2,3].map(p=>`<div class="row"><span style="--c:${colOf(p)}"><span class="ric">${pawn(p,1)}</span><label for="k${p}">${nameOf(p)}</label></span><select id="k${p}"><option value="1">Joueur</option><option value="3">Ordinateur facile</option><option value="4">Ordinateur moyen</option><option value="2">Ordinateur difficile</option><option value="0">Absent</option></select></div>`).join('');
+const buildRows=vals=>{$('rows').innerHTML=ORDER.map(p=>`<div class="row"><span style="--c:${colOf(p)}"><span class="ric">${pawn(p,1)}</span><label for="k${p}">${nameOf(p)}</label></span><select id="k${p}"><option value="1">Joueur</option><option value="3">Bot facile</option><option value="4">Bot moyen</option><option value="2">Bot difficile</option><option value="0">Absent</option></select></div>`).join('');
  if(vals)vals.forEach((v,p)=>$('k'+p).value=v)};
 buildRows();
 let facePlayer=0;
@@ -754,6 +756,12 @@ $('swap').onclick=()=>{G.kind=picks();store('envol-kind',G.kind);$('setup').clos
 $('start').onclick=()=>{const k=picks();if(k.filter(Boolean).length<2){$('err').textContent='Il faut au moins deux participants.';return}$('setup').close();begin(k,null,setupMode)};
 $('again').onclick=()=>{$('end').close();begin(G.kind,null,G.mode)};
 $('end').addEventListener('cancel',e=>e.preventDefault());
+window.__cycla={begin,turn,hud,place,say,finish,
+ get G(){return G},get phase(){return phase},
+ syncGame(g){G=structuredClone(g);seen=seen;hud();place()},
+ remoteRoll(v,gesture,done){val=v;phase='rolling';const a=Math.random()*Math.PI*2,f=20+Math.random()*12;
+   throwDie(gesture?gesture.vx:Math.cos(a)*f,gesture?gesture.vy:Math.sin(a)*f,()=>{rolled();done()},gesture?{dist:gesture.dist}:undefined)},
+ remoteMove(e,done){val=e.val;opts=[e.k];ON.applying=true;const iv=setInterval(()=>{if(phase==='wait'||phase==='pick'){clearInterval(iv);move(e.k);const iv2=setInterval(()=>{if(!ON.applying){clearInterval(iv2);done()}},60)}},60)}};
 const boot=d=>{prefs();applyTheme();$('die').style.transform=cube(6);showDie();const o=d?.pos?d:store('envol-game');const old=o?.pos&&o.rank?o:null;begin(store('envol-kind')||[1,4,4,4],old);if(!old)setup()};
 const hot=window.claude?.hot;hot?.snapshot?.(()=>phase==='over'?{}:G);
 hot?.ready?hot.ready(boot):boot(hot?.data);
@@ -771,4 +779,5 @@ if('serviceWorker' in navigator&&location.protocol==='https:'){
  addEventListener('pageshow',check);
 }
 </script>
+<script src="online.js"></script>
 </body></html>
