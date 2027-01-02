@@ -211,7 +211,7 @@ const DEFAULT_COLORS=[0,4,2,6]; // Rouge, Vert, Jaune, Bleu (ordre des emplaceme
 const palOf=p=>PALETTE[pref.colors[p]],colOf=p=>palOf(p).c,deepOf=p=>palOf(p).d,nameOf=p=>palOf(p).name;
 const ORDER=[1,0,3,2]; // tours dans le sens horaire selon les côtés actuels : Vert -> Rouge -> Bleu -> Jaune -> Vert…
 const starter=kind=>{const a=ORDER.filter(p=>kind[p]);return a[Math.random()*a.length|0]}; // couleur active au hasard pour commencer chaque nouvelle partie
-const SPD=[{die:150,step:66,bot:650,skip:140,botStep:212,botPick:550,botSkip:750,botAfter:450,botCapture:800}]; // dé à vitesse maximale ; rythme de l'ordinateur plus lent et lisible
+const SPD=[{die:150,step:44,bot:650,skip:140,botStep:141,botPick:550,botSkip:750,botAfter:450,botCapture:800}]; // dé à vitesse maximale ; rythme de l'ordinateur plus lent et lisible
 const KIND=['Absent','Joueur','Difficile','Facile','Moyen'],bot=p=>G.kind[p]>1;
 const calm=matchMedia('(prefers-reduced-motion: reduce)');
 const store=(k,v)=>{try{if(v===undefined)return JSON.parse(localStorage.getItem(k));localStorage.setItem(k,JSON.stringify(v))}catch{return null}};
@@ -636,7 +636,7 @@ const move=k=>{closeChooser();phase='move';const p=G.turn,from=G.pos[p][k],start
   frozen.delete(p*4+k); // le pion qui bouge redevient un smiley normal
   if(rest.length)frozen.set(p*4+rest[0],{show:true,count:rest.length})} // ...affichent leur vrai nombre
  const path=[start];for(let r=from<0?0:from+1;r<=res.r;r++)path.push([...cell(p,k,r),1]);path[path.length-1]=spot(p,k);
- const stepMs=bot(p)?S.botStep:S.step,n=path.length-1,ms=calm.matches?0:Math.max(n*stepMs,bot(p)?260:S.step*2),el=T[p][k],hit=new Map(res.h.map(([q,j])=>[T[q][j],T[q][j].style.transform]));
+ const stepMs=bot(p)?S.botStep:S.step,n=path.length-1,ms=calm.matches?0:Math.max(n*stepMs,bot(p)?173:S.step*2),el=T[p][k],hit=new Map(res.h.map(([q,j])=>[T[q][j],T[q][j].style.transform]));
  say(`${nameOf(p)} avance de ${from<0?'sa maison':val}`.replace('avance de sa maison','quitte la maison'));
  if(from<0)popOut(); // sortie de maison : humain et robots
  place();el.style.zIndex=400;
@@ -646,7 +646,7 @@ const move=k=>{closeChooser();phase='move';const p=G.turn,from=G.pos[p][k],start
  later(()=>{if(from>=0&&from<=52&&SAFE(abs(p,from)))G.arr[p][k]=0;
   if(res.r>=0&&res.r<=52&&SAFE(abs(p,res.r)))G.arr[p][k]=++G.seq; // arrivée sur case protégée : ordre d'arrivée
   frozen=null;place();hud();const cap=res.h.length>0; // capture : petit temps savouré, vol de la victime ralenti + pause avant de rejouer
-  for(const[h,t]of hit)if(ms)h.animate([{transform:t},{transform:h.style.transform}],{duration:Math.max(bot(p)?260:120,stepMs*3)+(cap?350:0),easing:'ease-in'});
+  for(const[h,t]of hit)if(ms)h.animate([{transform:t},{transform:h.style.transform}],{duration:Math.max(bot(p)?260:120,(bot(p)?212:66)*3)+(cap?350:0),easing:'ease-in'});
   if(cap)pet();if(res.r===58){tone(660,.1);tone(880,.16,'triangle',.08)}
   const go=()=>{if(G.pos[p].every(r=>r===58)){if(!G.rank.length)applause();G.rank.push(p);const left=[0,1,2,3].filter(q=>G.kind[q]&&!G.rank.includes(q));if(left.length<2)return finish(left);return next()}
   res.again?turn():next()};
